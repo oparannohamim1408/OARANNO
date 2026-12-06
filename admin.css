@@ -556,11 +556,13 @@ a.pmb{text-decoration:none}
 .rgth img{display:block;width:72px;height:72px;object-fit:cover}
 .rgth span{position:absolute;left:0;right:0;bottom:0;background:var(--accent);color:#fff;font-size:.65rem;padding:1px 0;text-align:center}
 
-.foot{order:7;margin-top:2px;padding-top:0;border-top:0;gap:2px}
+.foot{order:7;margin:0;padding:0;border-top:0;height:var(--fgap);display:flex;align-items:center;justify-content:center}
+.foot .foot2{font-size:.8rem;line-height:1}
+.foot .linkbtn{padding:0;font-size:.8rem;line-height:1}
 #listcard{margin-bottom:0}
-/* The red footer panel ends flush with the bottom menu: it runs under it, so there is no gap below. */
-.infolinks{order:8;display:block;margin:2px -4px calc(-1 * (84px + env(safe-area-inset-bottom,0px)));padding:0}
-.fpanel{display:flex;align-items:flex-start;gap:12px;background:#F6F3EF;border-radius:0;padding:16px 16px calc(76px + env(safe-area-inset-bottom,0px)) 18px}
+/* Footer: the "Oparanno / Login" line sits inside the gap above the panel; the gap below it is the same size. Change --fgap to adjust both. */
+.infolinks{order:8;display:block;margin:0;padding:0}
+.fpanel{display:flex;align-items:flex-start;gap:12px;background:#F6F3EF;border-radius:14px;padding:16px 16px 16px 18px}
 .fleft{flex:1 1 55%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .infolinks .fleft>button,.infolinks .fsub button{width:auto;text-align:left;font:italic 700 1.05rem/1.3 Georgia,"Times New Roman",serif;color:#C20019;text-decoration:none;background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 .infolinks .fsub{display:flex;flex-direction:column;gap:6px;padding-left:12px}
@@ -579,3 +581,6 @@ a.pmb{text-decoration:none}
 .rgth.main{border-color:var(--accent)}
 .rgth img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
 .rgx{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:.7rem;line-height:20px;text-align:center}
+
+:root{--fgap:24px}
+main{padding-bottom:calc(var(--navh,72px) + var(--fgap))}
