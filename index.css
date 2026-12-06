@@ -378,13 +378,13 @@ div.fvrow{cursor:default}
 .hslide .gadd{min-height:34px;font-size:.78rem;padding:0 8px}
 
 .infolinks{display:block;padding:14px 12px 4px}
-.fpanel{position:relative;display:flex;min-height:160px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#8d9aa0,#3f4d55)}
-.fleft{flex:0 0 64%;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 34px 14px 16px;background:#9A0C0C;clip-path:polygon(0 0,100% 0,84% 100%,0 100%)}
-.infolinks .fleft>button,.infolinks .fsub button{width:max-content;min-width:60%;text-align:left;font:italic 700 1.05rem/1.3 Georgia,"Times New Roman",serif;color:#fff;text-decoration:none;text-shadow:1px 1px 3px rgba(0,0,0,.55);background:none;border:0;border-bottom:1px solid rgba(255,255,255,.55);border-radius:0;padding:2px 2px 6px;box-shadow:none}
-.infolinks .fsub{display:flex;flex-direction:column;gap:4px;padding-left:12px}
-.infolinks .fsub button{font-size:.9rem;font-weight:600;border-bottom:0;padding:1px 2px}
-.fright{position:absolute;right:0;top:0;bottom:0;width:44%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-.ffollow{font:italic 700 1.6rem/1 Georgia,"Times New Roman",serif;color:#E01A1A;text-shadow:0 0 6px #fff,0 0 2px #fff}
+.fpanel{display:flex;align-items:center;min-height:0;border-radius:16px;overflow:hidden;background:#9A0C0C;padding:16px 14px 16px 18px;gap:12px}
+.fleft{flex:1 1 55%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.infolinks .fleft>button,.infolinks .fsub button{width:auto;text-align:left;font:italic 700 1.05rem/1.3 Georgia,"Times New Roman",serif;color:#fff;text-decoration:none;text-shadow:1px 1px 3px rgba(0,0,0,.45);background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+.infolinks .fsub{display:flex;flex-direction:column;gap:6px;padding-left:12px}
+.infolinks .fsub button{font-size:.9rem;font-weight:600}
+.fright{flex:1 1 45%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.ffollow{font:600 1.35rem/1 Roboto,Arial,sans-serif;color:#fff}
 .ficons{display:flex;gap:12px}
 .ficons a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .ficons svg{width:26px;height:26px}
