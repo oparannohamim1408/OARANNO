@@ -7,7 +7,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
 main{max-width:960px;margin:0 auto;padding:6px 4px 48px;display:flex;flex-direction:column}
 h1{font-size:1.5rem;margin:0 0 2px}
-.sub{color:var(--muted);margin:0 0 18px;font-size:.95rem}
+.sub{color:var(--muted);margin:0 0 12px;font-size:.95rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 #listcard{order:3}
 #status{order:5;margin:0 0 12px}
@@ -353,10 +353,11 @@ div.fvrow{cursor:default}
 .nsempty{padding:14px;border-radius:12px;background:var(--soft);color:var(--muted);font-size:.9rem;text-align:center}
 
 .hrow{grid-column:1/-1;min-width:0;margin:0 0 18px}
+.hrow:last-child{margin-bottom:0}
 .hrow-h{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
 .hrow-h h2{margin:0;font-size:1.05rem}
 .hrow-h button.ghost{width:auto;padding:6px 14px;font-size:.85rem;border-radius:999px;flex:none}
-.hrow-s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hrow-s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hrow-s::-webkit-scrollbar{display:none}
 /* Card width in a row: 44% = about 2 cards on screen, 62% = about 1.5 cards. Change this one number to switch. */
 .hrow{--hcard:44%}
@@ -377,17 +378,17 @@ div.fvrow{cursor:default}
 
 .hslide .gadd{min-height:34px;font-size:.78rem;padding:0 8px}
 
-.foot{order:7;margin-top:8px;padding-top:6px;border-top:0}
+.foot{order:7;margin-top:2px;padding-top:0;border-top:0;gap:2px}
 #listcard{margin-bottom:0}
 /* The red footer panel ends flush with the bottom menu: it runs under it, so there is no gap below. */
-.infolinks{order:8;display:block;margin:4px -4px calc(-1 * (84px + env(safe-area-inset-bottom,0px)));padding:0}
-.fpanel{display:flex;align-items:flex-start;gap:12px;background:#C20019;border-radius:0;padding:16px 16px calc(76px + env(safe-area-inset-bottom,0px)) 18px}
+.infolinks{order:8;display:block;margin:2px -4px calc(-1 * (84px + env(safe-area-inset-bottom,0px)));padding:0}
+.fpanel{display:flex;align-items:flex-start;gap:12px;background:#F6F3EF;border-radius:0;padding:16px 16px calc(76px + env(safe-area-inset-bottom,0px)) 18px}
 .fleft{flex:1 1 55%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.infolinks .fleft>button,.infolinks .fsub button{width:auto;text-align:left;font:italic 700 1.05rem/1.3 Georgia,"Times New Roman",serif;color:#fff;text-decoration:none;text-shadow:1px 1px 3px rgba(0,0,0,.45);background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+.infolinks .fleft>button,.infolinks .fsub button{width:auto;text-align:left;font:italic 700 1.05rem/1.3 Georgia,"Times New Roman",serif;color:#C20019;text-decoration:none;background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 .infolinks .fsub{display:flex;flex-direction:column;gap:6px;padding-left:12px}
 .infolinks .fsub button{font-size:.9rem;font-weight:600}
 .fright{flex:1 1 45%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px}
-.ffollow{font:600 1.35rem/1 Roboto,Arial,sans-serif;color:#fff}
+.ffollow{font:600 1.35rem/1 Roboto,Arial,sans-serif;color:#C20019}
 .ficons{display:flex;gap:12px}
 .ficons a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .ficons svg{width:26px;height:26px}
