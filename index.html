@@ -624,7 +624,7 @@ function homeRows() {
       var rs = readyAll.filter(function(x) { return !x.hidden; }).sort(function(a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
       total = rs.length;
       cards = rs.slice(0, HOME_MAX).map(function(x) {
-        return '<div class="hslide"><button type="button" class="hgift" data-gift="1">' + (x.photo ? '<img src="' + esc(x.photo) + '" alt="' + esc(x.name) + '" loading="lazy">' : "") + "<b>" + esc(x.name) + "</b><span>" + money(readyPrice(x)) + "</span></button></div>";
+        return '<div class="hslide"><button type="button" class="hgift" data-gift="1">' + (x.photo ? '<img src="' + esc(x.photo) + '" alt="' + esc(x.name) + '" loading="lazy">' : "") + "<b>" + esc(x.name) + "</b><span>" + readyPriceHtml(x) + "</span></button></div>";
       });
     } else {
       var list = rowItems(c);
@@ -943,35 +943,42 @@ function startCraftPub() {
   }));
 }
 function openGift(quiet) {
-  $("gift").hidden = !1, syncOverflow(), gSel = ["ready"], gTags = [], gMenuDraw(), startCraftPub(), renderGift(), menuSync(), !user && !giftSkipped && !quiet && showGPop("first");
+  $("gift").hidden = !1, syncOverflow(), gSel=[], gTags = [], gMenuDraw(), startCraftPub(), renderGift(), menuSync(), !user && !giftSkipped && !quiet && showGPop("first");
 }
 function closeGift() {
   $("gift").hidden = !0, hideGSheet(), hideGPop(), syncOverflow();
 }
-function giftItems() {
-  let out = [];
-  if (!gSel.length && !gTags.length) return out;
-  let ord = function(a, b) {
-    var ao = Number(a.sortOrder), bo = Number(b.sortOrder), av = Number.isFinite(ao), bv = Number.isFinite(bo);
-    return av && bv && ao !== bo ? ao - bo : av !== bv ? av ? -1 : 1 : String(a.name).localeCompare(String(b.name));
-  }, prodCats = gSel.filter(function(k) {
-    return ["perfume", "cosmetics", "edibles", "gadgets", "personalised"].indexOf(k) >= 0;
+var OCCASIONS=["Eid","Birthday","Anniversary","Wedding","Valentine's Day","Mother's Day","Father's Day","Pohela Boishakh","Newborn","Congratulations","Get Well Soon","Thank You"];
+var G_ROWS=[['ready','Pre-curated'],['outer','Outer craft'],['inner','Inner craft'],['card','Card']],G_MAX=11;
+function readyTotal(r){var t=0;(r.items||[]).forEach(function(it){t+=compPrice(it.t,it.id)*(Number(it.qty)||1)});return Math.round(t*100)/100}
+function readyPriceHtml(r){return (typeof r.special==='number'&&r.special>=0)?'<s style="opacity:.6;font-size:.8em;font-weight:500">'+money(readyTotal(r))+'</s> '+money(r.special):money(readyPrice(r))}
+// Gift page items: Pre-curated gifts and crafts/cards, filtered by category and occasion.
+function giftItems(kinds){
+  var out=[],want=kinds||(gSel.length?gSel:['ready','outer','inner','card']);
+  var byDate=function(a,b){return (a.createdAt||0)-(b.createdAt||0)};
+  var occOk=function(o){return !gTags.length||gTags.some(function(t){return (o.occ||[]).indexOf(t)>=0})};
+  if(want.indexOf('ready')>=0){
+    readyAll.slice().sort(byDate).forEach(function(r){
+      if(r.hidden||!occOk(r))return;
+      var sp=typeof r.special==='number'&&r.special>=0;
+      out.push({type:'ready',id:r.id,name:r.name,price:readyPrice(r),retail:sp?readyTotal(r):undefined,offer:sp?r.special:undefined,photo:r.photo,desc:r.desc,parts:readyPartsText(r),out:readyOut(r)});
+    });
+  }
+  ['outer','inner','card'].forEach(function(k){
+    if(want.indexOf(k)<0)return;
+    craftAll.filter(function(x){return x.kind===k&&!x.hidden&&occOk(x)}).sort(byDate).forEach(function(x){
+      out.push({type:x.kind,id:x.id,name:x.name,price:Number(x.price)||0,photo:x.photo,custom:x.custom});
+    });
   });
-  return (gTags.length || prodCats.length) && prods.slice().sort(ord).forEach(function(p) {
-    p.hideGift || gTags.length && !gTags.some(function(t) {
-      return (p.tags || []).indexOf(t) >= 0;
-    }) || prodCats.length && !prodCats.some(function(k) {
-      return k === "personalised" ? !!p.custom : p.category === k;
-    }) || out.push({ type: "product", id: p.id, name: p.name, price: giftPrice(p), retail: p.retail, offer: p.offer, photo: p.photo, desc: p.description, custom: p.custom, out: p.stock === "out" });
-  }), gTags.length || (gSel.indexOf("ready") >= 0 && readyAll.slice().sort(function(a, b) {
-    return (a.createdAt || 0) - (b.createdAt || 0);
-  }).forEach(function(r) {
-    r.hidden || out.push({ type: "ready", id: r.id, name: r.name, price: readyPrice(r), photo: r.photo, desc: r.desc, parts: readyPartsText(r), out: readyOut(r) });
-  }), craftAll.slice().sort(function(a, b) {
-    return (a.createdAt || 0) - (b.createdAt || 0);
-  }).forEach(function(x) {
-    x.hidden || gSel.indexOf(x.kind) < 0 || out.push({ type: x.kind, id: x.id, name: x.name, price: Number(x.price) || 0, photo: x.photo, custom: x.custom });
-  })), out;
+  return out;
+}
+function gCardHtml(it){
+  return '<div class="pc2'+(it.out?' out':'')+'" data-t="'+esc(it.type)+'" data-id="'+esc(it.id)+'">'
+    +'<div class="pimg"><button type="button" class="pimgbtn" data-g="open" aria-label="Details of '+esc(it.name)+'">'+gImg(it)+'</button></div>'
+    +'<div class="pinfo"><div class="pname gopen" data-g="open">'+esc(it.name)+'</div>'
+    +(it.type!=='product'?'<span class="chip" style="margin-top:0">'+esc(KIND_LABEL[it.type])+'</span>':'')
+    +'<div class="pprice">'+gPrice(it)+'</div>'
+    +'<button type="button" class="gadd" data-g="add"'+(it.out?' disabled':'')+'>'+(it.out?'Out of stock':'Add to gift draft')+'</button></div></div>';
 }
 function findGiftItem(type, id) {
   if (type === "product") {
@@ -994,22 +1001,35 @@ function findGiftItem(type, id) {
 function gImg(it) {
   return it.photo ? '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + '" style="width:100%;height:100%;object-fit:contain;display:block">' : '<div class="pimgph">' + pubIcon() + "</div>";
 }
-function gPrice(it) {
-  return it.type === "product" && typeof it.offer == "number" && it.offer >= 0 ? '<s style="opacity:.6;font-size:.8em;font-weight:500">' + money(it.retail) + "</s> " + money(it.offer) : money(it.price);
+function gPrice(it){
+  return (it.type==='product'||it.type==='ready')&&typeof it.offer==='number'&&it.offer>=0&&it.retail!=null
+    ?'<s style="opacity:.6;font-size:.8em;font-weight:500">'+money(it.retail)+'</s> '+money(it.offer):money(it.price);
 }
-function renderGift() {
-  let list = giftItems();
-  $("gGrid").innerHTML = list.map(function(it) {
-    return '<div class="pc2' + (it.out ? " out" : "") + '" data-t="' + esc(it.type) + '" data-id="' + esc(it.id) + '"><div class="pimg"><button type="button" class="pimgbtn" data-g="open" aria-label="Details of ' + esc(it.name) + '">' + gImg(it) + '</button></div><div class="pinfo"><div class="pname gopen" data-g="open">' + esc(it.name) + "</div>" + (it.type !== "product" ? '<span class="chip" style="margin-top:0">' + esc(KIND_LABEL[it.type]) + "</span>" : "") + '<div class="pprice">' + gPrice(it) + '</div><button type="button" class="gadd" data-g="add"' + (it.out ? " disabled" : "") + ">" + (it.out ? "Out of stock" : "Add to gift draft") + "</button></div></div>";
-  }).join("") || '<div class="empty" style="grid-column:1/-1">' + (gSel.length || gTags.length ? "Nothing to show here yet." : "Choose a category or tag from the menu at the top right.") + "</div>";
+// No filter chosen: one sliding row per category. A category or occasion chosen: a grid.
+function renderGift(){
+  if(!gSel.length&&!gTags.length){
+    $('gGrid').innerHTML=G_ROWS.map(function(r){
+      var list=giftItems([r[0]]);if(!list.length)return '';
+      return '<section class="hrow"><div class="hrow-h"><h2>'+esc(r[1])+'</h2>'+(list.length>G_MAX?'<button type="button" class="ghost" data-gmore="'+r[0]+'">See more</button>':'')+'</div><div class="hrow-s">'
+        +list.slice(0,G_MAX).map(function(it){return '<div class="hslide">'+gCardHtml(it)+'</div>'}).join('')+'</div></section>';
+    }).join('')||'<div class="empty" style="grid-column:1/-1">Nothing here yet.</div>';
+    return;
+  }
+  var list=giftItems();
+  $('gGrid').innerHTML='<div style="grid-column:1/-1"><button type="button" class="ghost" data-gall="1">← All gifts</button></div>'
+    +(list.map(gCardHtml).join('')||'<div class="empty" style="grid-column:1/-1">Nothing to show here yet.</div>');
 }
-var GCATS = [["ready", "Pre-curated Gift"], ["perfume", "Fragrance"], ["cosmetics", "Cosmetics"], ["edibles", "Edible"], ["gadgets", "Gadgets"], ["personalised", "Personalised"], ["card", "Card"], ["inner", "Inner craft"], ["outer", "Outer craft"]];
-function gMenuDraw() {
-  $("gMenu").innerHTML = '<div class="fsec">Category</div>' + GCATS.map(function(f) {
-    return '<button type="button" data-gc="' + f[0] + '"' + (gSel.indexOf(f[0]) >= 0 ? ' class="on"' : "") + ">" + f[1] + "</button>";
-  }).join("") + '<div class="fsec">Tags</div>' + TAGS.map(function(t) {
-    return '<button type="button" data-gt="' + t + '"' + (gTags.indexOf(t) >= 0 ? ' class="on"' : "") + ">" + t + "</button>";
-  }).join("");
+$('gGrid').addEventListener('click',function(e){
+  var m=e.target.closest('[data-gmore]');
+  if(m){gSel=[m.getAttribute('data-gmore')];gMenuDraw();renderGift();return}
+  if(e.target.closest('[data-gall]')){gSel=[];gTags=[];gMenuDraw();renderGift()}
+});
+var GCATS=[['ready','Pre-curated'],['outer','Outer craft'],['inner','Inner craft'],['card','Card']];
+function gMenuDraw(){
+  $('gMenu').innerHTML='<div class="fsec">Category</div>'
+    +GCATS.map(function(f){return '<button type="button" data-gc="'+f[0]+'"'+(gSel.indexOf(f[0])>=0?' class="on"':'')+'>'+f[1]+'</button>'}).join('')
+    +'<div class="fsec">Occasion</div>'
+    +OCCASIONS.map(function(t){return '<button type="button" data-gt="'+esc(t)+'"'+(gTags.indexOf(t)>=0?' class="on"':'')+'>'+esc(t)+'</button>'}).join('');
 }
 $("gMenuBtn").addEventListener("click", function(e) {
   e.stopPropagation(), $("gMenu").hidden = !$("gMenu").hidden;

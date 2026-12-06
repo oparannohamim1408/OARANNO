@@ -489,6 +489,7 @@
         <label for="cP">Price</label>
         <input id="cP" type="number" step="any" min="0" inputmode="decimal">
         <div id="cUW" hidden><label for="cU">Customisation</label><select id="cU" style="width:100%"></select></div>
+    <label>Occasions</label><div class="tagpick" id="cOcc"></div>
         <label>Picture</label>
         <div class="ppic"><label class="pick">+ Add picture<input type="file" accept="image/*" id="cF"></label><span id="cPw" hidden><img id="cImg" alt=""> <button type="button" class="ghost" id="cRm">Remove</button></span></div>
         <label class="pmtog"><input type="checkbox" id="cH"> Hide from Gift page</label>
@@ -508,11 +509,13 @@
       <div class="ppic"><label class="pick">+ Add pictures (up to 4)<input type="file" accept="image/*" id="rgF" multiple></label></div>
       <div class="pr" id="rgThumbs"></div>
       <label>What is inside</label>
-      <input id="rgSearch" placeholder="Search items" autocomplete="off">
       <div id="rgItems"></div>
+      <button type="button" class="pick nlinkbtn" id="rgAdd">+ Add item</button>
+      <div id="rgPick" hidden><div class="cchips" id="rgTabs"></div><input id="rgSearch" placeholder="Search" autocomplete="off"><div id="rgPickList"></div></div>
       <div class="ol" style="margin:8px 0">Items total: <b id="rgSum"></b></div>
-      <label for="rgP">Special price (optional)</label>
-      <input id="rgP" type="number" min="0" step="any" inputmode="decimal" placeholder="Empty means use the total above">
+      <label for="rgP">Offer price (optional)</label>
+      <input id="rgP" type="number" min="0" step="any" inputmode="decimal" placeholder="Empty means use the items total">
+      <label>Occasions</label><div class="tagpick" id="rgOcc"></div>
       <label class="pmtog"><input type="checkbox" id="rgH"> Hide from Gift page</label>
       <div class="msg" id="rgMsg" role="status"></div>
       <div class="nact"><button type="button" id="rgSave">Save</button><button type="button" class="ghost" id="rgCancel">Cancel</button><button type="button" class="ghost" id="rgDel" hidden>Delete</button></div>
@@ -1512,7 +1515,7 @@ function pmShow(v){
   pmView=v;
   const map={home:'pmHome',mat:'pmMat',prod:'pmProd',craft:'pmCraft',orders:'pmOrders',ready:'pmReady'};
   Object.keys(map).forEach(function(k){$(map[k]).hidden=(k!==v)});
-  $('pmTitle').textContent=v==='home'?'Materials':v==='orders'?'Process':v==='ready'?'Ready-made Gift':v==='mat'?'Material':v==='prod'?'New product':CRAFT_LABEL[craftKind];
+  $('pmTitle').textContent=v==='home'?'Materials':v==='orders'?'Process':v==='ready'?'Pre-curated Gift':v==='mat'?'Material':v==='prod'?'New product':CRAFT_LABEL[craftKind];
   pmMsg('');$('pmBody').scrollTop=0;
 }
 function openPM(){
@@ -1550,6 +1553,7 @@ function renderCraftList(){
 function showCraftPic(){$('cPw').hidden=!craftPhoto;if(craftPhoto)$('cImg').src=craftPhoto}
 function openCraftForm(x){
   craftEdit=x?x:{id:newId(),isNew:true};craftPhoto=x&&x.photo?x.photo:'';
+  occDraw($('cOcc'),x&&x.occ);
   $('cN').value=x?(x.name||''):'';$('cP').value=x&&x.price!=null?x.price:'';$('cH').checked=!!(x&&x.hidden);
   $('cDel').hidden=!x;showCraftPic();pmMsg('');
   const cw=(craftKind==='card'||craftKind==='outer');$('cUW').hidden=!cw;
@@ -1603,7 +1607,7 @@ $('cSave').addEventListener('click',async function(){
   if(!name){pmMsg('Enter a name.');return}
   if(isNaN(price)||price<0){pmMsg('Enter a price.');return}
   const now=Date.now();
-  const d={kind:craftKind,name:name,price:price,hidden:$('cH').checked,createdAt:craftEdit.createdAt||now,updatedAt:now};
+  const d={kind:craftKind,name:name,price:price,occ:occRead($('cOcc')),hidden:$('cH').checked,createdAt:craftEdit.createdAt||now,updatedAt:now};
   if(craftPhoto)d.photo=craftPhoto;
   if((craftKind==='card'||craftKind==='outer')&&$('cU').value)d.custom=$('cU').value;
   $('cSave').disabled=true;
@@ -1781,38 +1785,42 @@ function startCraftPub(){
 }
 function openGift(quiet){
   $('gift').hidden=false;syncOverflow();
-  gSel=['ready'];gTags=[];gMenuDraw();
+  gSel=[];gTags=[];gMenuDraw();
   startCraftPub();renderGift();menuSync();
   if(!user&&!giftSkipped&&!quiet)showGPop('first');
 }
 function closeGift(){if(draftFor)endDraftFor();$('gift').hidden=true;hideGSheet();hideGPop();syncOverflow()}
-function giftItems(){
-  const out=[];
-  if(!gSel.length&&!gTags.length)return out;
-  const ord=function(a,b){var ao=Number(a.sortOrder),bo=Number(b.sortOrder),av=Number.isFinite(ao),bv=Number.isFinite(bo);if(av&&bv&&ao!==bo)return ao-bo;if(av!==bv)return av?-1:1;return String(a.name).localeCompare(String(b.name))};
-  const prodCats=gSel.filter(function(k){return ['perfume','cosmetics','edibles','gadgets','personalised'].indexOf(k)>=0});
-  if(gTags.length||prodCats.length){
-    prods.slice().sort(ord).forEach(function(p){
-      if(p.hideGift)return;
-      if(gTags.length&&!gTags.some(function(t){return (p.tags||[]).indexOf(t)>=0}))return;
-      if(prodCats.length&&!prodCats.some(function(k){return k==='personalised'?!!p.custom:p.category===k}))return;
-      out.push({type:'product',id:p.id,name:p.name,price:giftPrice(p),retail:p.retail,offer:p.offer,photo:p.photo,desc:p.description,custom:p.custom,out:p.stock==='out'});
+var OCCASIONS=["Eid","Birthday","Anniversary","Wedding","Valentine's Day","Mother's Day","Father's Day","Pohela Boishakh","Newborn","Congratulations","Get Well Soon","Thank You"];
+var G_ROWS=[['ready','Pre-curated'],['outer','Outer craft'],['inner','Inner craft'],['card','Card']],G_MAX=11;
+function readyTotal(r){var t=0;(r.items||[]).forEach(function(it){t+=compPrice(it.t,it.id)*(Number(it.qty)||1)});return Math.round(t*100)/100}
+function readyPriceHtml(r){return (typeof r.special==='number'&&r.special>=0)?'<s style="opacity:.6;font-size:.8em;font-weight:500">'+money(readyTotal(r))+'</s> '+money(r.special):money(readyPrice(r))}
+// Gift page items: Pre-curated gifts and crafts/cards, filtered by category and occasion.
+function giftItems(kinds){
+  var out=[],want=kinds||(gSel.length?gSel:['ready','outer','inner','card']);
+  var byDate=function(a,b){return (a.createdAt||0)-(b.createdAt||0)};
+  var occOk=function(o){return !gTags.length||gTags.some(function(t){return (o.occ||[]).indexOf(t)>=0})};
+  if(want.indexOf('ready')>=0){
+    readyAll.slice().sort(byDate).forEach(function(r){
+      if(r.hidden||!occOk(r))return;
+      var sp=typeof r.special==='number'&&r.special>=0;
+      out.push({type:'ready',id:r.id,name:r.name,price:readyPrice(r),retail:sp?readyTotal(r):undefined,offer:sp?r.special:undefined,photo:r.photo,desc:r.desc,parts:readyPartsText(r),out:readyOut(r)});
     });
   }
-  if(!gTags.length){
-    if(gSel.indexOf('ready')>=0){
-      readyAll.slice().sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)}).forEach(function(r){
-        if(r.hidden)return;
-        out.push({type:'ready',id:r.id,name:r.name,price:readyPrice(r),photo:r.photo,desc:r.desc,parts:readyPartsText(r),out:readyOut(r)});
-      });
-    }
-    craftAll.slice().sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)}).forEach(function(x){
-      if(x.hidden)return;
-      if(gSel.indexOf(x.kind)<0)return;
+  ['outer','inner','card'].forEach(function(k){
+    if(want.indexOf(k)<0)return;
+    craftAll.filter(function(x){return x.kind===k&&!x.hidden&&occOk(x)}).sort(byDate).forEach(function(x){
       out.push({type:x.kind,id:x.id,name:x.name,price:Number(x.price)||0,photo:x.photo,custom:x.custom});
     });
-  }
+  });
   return out;
+}
+function gCardHtml(it){
+  return '<div class="pc2'+(it.out?' out':'')+'" data-t="'+esc(it.type)+'" data-id="'+esc(it.id)+'">'
+    +'<div class="pimg"><button type="button" class="pimgbtn" data-g="open" aria-label="Details of '+esc(it.name)+'">'+gImg(it)+'</button></div>'
+    +'<div class="pinfo"><div class="pname gopen" data-g="open">'+esc(it.name)+'</div>'
+    +(it.type!=='product'?'<span class="chip" style="margin-top:0">'+esc(KIND_LABEL[it.type])+'</span>':'')
+    +'<div class="pprice">'+gPrice(it)+'</div>'
+    +'<button type="button" class="gadd" data-g="add"'+(it.out?' disabled':'')+'>'+(it.out?'Out of stock':'Add to gift draft')+'</button></div></div>';
 }
 function findGiftItem(type,id){
   if(type==='product'){const p=prods.find(function(x){return x.id===id});return p?{type:'product',id:p.id,name:p.name,price:giftPrice(p),retail:p.retail,offer:p.offer,photo:p.photo,desc:p.description,custom:p.custom,out:p.stock==='out'}:null}
@@ -1820,24 +1828,35 @@ function findGiftItem(type,id){
   const x=craftAll.find(function(c){return c.id===id});return x?{type:x.kind,id:x.id,name:x.name,price:Number(x.price)||0,photo:x.photo,custom:x.custom}:null;
 }
 function gImg(it){return it.photo?'<img src="'+esc(it.photo)+'" alt="'+esc(it.name)+'" style="width:100%;height:100%;object-fit:contain;display:block">':'<div class="pimgph">'+pubIcon()+'</div>'}
-function gPrice(it){return (it.type==='product'&&typeof it.offer==='number'&&it.offer>=0)?'<s style="opacity:.6;font-size:.8em;font-weight:500">'+money(it.retail)+'</s> '+money(it.offer):money(it.price)}
-function renderGift(){
-  const list=giftItems();
-  $('gGrid').innerHTML=list.map(function(it){
-    return '<div class="pc2'+(it.out?' out':'')+'" data-t="'+esc(it.type)+'" data-id="'+esc(it.id)+'">'
-      +'<div class="pimg"><button type="button" class="pimgbtn" data-g="open" aria-label="Details of '+esc(it.name)+'">'+gImg(it)+'</button></div>'
-      +'<div class="pinfo"><div class="pname gopen" data-g="open">'+esc(it.name)+'</div>'
-      +(it.type!=='product'?'<span class="chip" style="margin-top:0">'+esc(KIND_LABEL[it.type])+'</span>':'')
-      +'<div class="pprice">'+gPrice(it)+'</div>'
-      +'<button type="button" class="gadd" data-g="add"'+(it.out?' disabled':'')+'>'+(it.out?'Out of stock':'Add to gift draft')+'</button></div></div>';
-  }).join('')||('<div class="empty" style="grid-column:1/-1">'+((gSel.length||gTags.length)?'Nothing to show here yet.':'Choose a category or tag from the menu at the top right.')+'</div>');
+function gPrice(it){
+  return (it.type==='product'||it.type==='ready')&&typeof it.offer==='number'&&it.offer>=0&&it.retail!=null
+    ?'<s style="opacity:.6;font-size:.8em;font-weight:500">'+money(it.retail)+'</s> '+money(it.offer):money(it.price);
 }
-const GCATS=[['ready','Pre-curated Gift'],['perfume','Fragrance'],['cosmetics','Cosmetics'],['edibles','Edible'],['gadgets','Gadgets'],['personalised','Personalised'],['card','Card'],['inner','Inner craft'],['outer','Outer craft']];
+// No filter chosen: one sliding row per category. A category or occasion chosen: a grid.
+function renderGift(){
+  if(!gSel.length&&!gTags.length){
+    $('gGrid').innerHTML=G_ROWS.map(function(r){
+      var list=giftItems([r[0]]);if(!list.length)return '';
+      return '<section class="hrow"><div class="hrow-h"><h2>'+esc(r[1])+'</h2>'+(list.length>G_MAX?'<button type="button" class="ghost" data-gmore="'+r[0]+'">See more</button>':'')+'</div><div class="hrow-s">'
+        +list.slice(0,G_MAX).map(function(it){return '<div class="hslide">'+gCardHtml(it)+'</div>'}).join('')+'</div></section>';
+    }).join('')||'<div class="empty" style="grid-column:1/-1">Nothing here yet.</div>';
+    return;
+  }
+  var list=giftItems();
+  $('gGrid').innerHTML='<div style="grid-column:1/-1"><button type="button" class="ghost" data-gall="1">← All gifts</button></div>'
+    +(list.map(gCardHtml).join('')||'<div class="empty" style="grid-column:1/-1">Nothing to show here yet.</div>');
+}
+$('gGrid').addEventListener('click',function(e){
+  var m=e.target.closest('[data-gmore]');
+  if(m){gSel=[m.getAttribute('data-gmore')];gMenuDraw();renderGift();return}
+  if(e.target.closest('[data-gall]')){gSel=[];gTags=[];gMenuDraw();renderGift()}
+});
+var GCATS=[['ready','Pre-curated'],['outer','Outer craft'],['inner','Inner craft'],['card','Card']];
 function gMenuDraw(){
   $('gMenu').innerHTML='<div class="fsec">Category</div>'
     +GCATS.map(function(f){return '<button type="button" data-gc="'+f[0]+'"'+(gSel.indexOf(f[0])>=0?' class="on"':'')+'>'+f[1]+'</button>'}).join('')
-    +'<div class="fsec">Tags</div>'
-    +TAGS.map(function(t){return '<button type="button" data-gt="'+t+'"'+(gTags.indexOf(t)>=0?' class="on"':'')+'>'+t+'</button>'}).join('');
+    +'<div class="fsec">Occasion</div>'
+    +OCCASIONS.map(function(t){return '<button type="button" data-gt="'+esc(t)+'"'+(gTags.indexOf(t)>=0?' class="on"':'')+'>'+esc(t)+'</button>'}).join('');
 }
 $('gMenuBtn').addEventListener('click',function(e){e.stopPropagation();$('gMenu').hidden=!$('gMenu').hidden});
 $('gMenu').addEventListener('click',function(e){
@@ -2785,8 +2804,8 @@ function readyPrice(r){
 function readyPartsText(r){return (r.items||[]).map(function(it){return compName(it.t,it.id,it.name)+((Number(it.qty)||1)>1?' ×'+it.qty:'')})}
 function readyOut(r){return (r.items||[]).some(function(it){if(it.t!=='product')return false;const p=prods.find(function(x){return x.id===it.id});return p&&p.stock==='out'})}
 
-const MAT_OPTS=[['prod','Product','Filter by category, drag to arrange'],['inner','Inner craft','Name, picture, price'],['outer','Outer craft','Name, picture, price'],['card','Card','Name, picture, price'],['ready','Ready-made Gift','Product, card and outer craft combos']];
-const MAT_TITLE={prod:'Product',inner:'Inner craft',outer:'Outer craft',card:'Card',ready:'Ready-made Gift',arrange:'Product Arrange'};
+const MAT_OPTS=[['prod','Product','Filter by category, drag to arrange'],['inner','Inner craft','Name, picture, price'],['outer','Outer craft','Name, picture, price'],['card','Card','Name, picture, price'],['ready','Pre-curated Gift','Product, card and outer craft combos']];
+const MAT_TITLE={prod:'Product',inner:'Inner craft',outer:'Outer craft',card:'Card',ready:'Pre-curated Gift',arrange:'Product Arrange'};
 function matSetMode(kind){
   const wasProd=matKind==='prod';
   matKind=kind||'';
@@ -2850,7 +2869,7 @@ $('matAdd').addEventListener('click',function(){
 });
 $('q').addEventListener('input',function(){if(['inner','outer','card','ready'].indexOf(matKind)>=0){matCamIds=null;matRender()}});
 
-/* Ready-made Gift form */
+/* Pre-curated Gift form */
 let rgEdit=null,rgPhotos=[],rgSel={};
 function rgMsg(t,ok){const m=$('rgMsg');m.textContent=t||'';m.className='msg'+(ok?' ok':'')}
 function rgSumNow(){
@@ -2858,21 +2877,40 @@ function rgSumNow(){
   $('rgSum').textContent=money(Math.round(t*100)/100);
 }
 function rgThumbsDraw(){
-  $('rgThumbs').innerHTML=rgPhotos.map(function(u){return '<img src="'+esc(u)+'" alt="">'}).join('')+(rgPhotos.length?'<button type="button" class="ghost" id="rgRm">Remove all</button>':'');
+  $('rgThumbs').innerHTML=rgPhotos.map(function(u,i){
+    return '<button type="button" class="rgth'+(i?'':' main')+'" data-i="'+i+'" aria-label="'+(i?'Make this the main picture':'Main picture')+'"><img src="'+esc(u)+'" alt="">'+(i?'':'<span>Main</span>')+'</button>';
+  }).join('')+(rgPhotos.length?'<button type="button" class="ghost" id="rgRm">Remove all</button>':'')
+    +(rgPhotos.length>1?'<p class="hint" style="flex-basis:100%;margin:4px 0 0">Tap a picture to make it the main one.</p>':'');
 }
+// Shows only the items already in the gift; new ones are added from the picker below.
+var RG_KIND={product:'Product',inner:'Inner craft',outer:'Outer craft',card:'Card'},rgTab='product';
 function rgItemsDraw(){
-  const q=norm($('rgSearch').value);
-  const row=function(t,id,name,price){
-    const k=t+':'+id,on=rgSel[k]!=null;
-    return '<div class="rgrow"><label class="pmtog"><input type="checkbox" data-k="'+esc(k)+'"'+(on?' checked':'')+'> '+esc(name)+'<small>'+esc(money(price))+'</small></label><input type="number" class="rgq" min="1" step="1" data-q="'+esc(k)+'" value="'+(on?esc(rgSel[k]):1)+'" aria-label="Quantity"></div>';
-  };
-  let h='<div class="rggrp">Products</div>'+prods.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name))}).filter(function(p){return !q||norm(p.name).indexOf(q)>=0}).map(function(p){return row('product',p.id,p.name,giftPrice(p))}).join('');
-  [['card','Card'],['inner','Inner craft'],['outer','Outer craft']].forEach(function(g){
-    const l=craftAll.filter(function(x){return x.kind===g[0]&&(!q||norm(x.name).indexOf(q)>=0)});
-    if(l.length)h+='<div class="rggrp">'+g[1]+'</div>'+l.map(function(x){return row(g[0],x.id,x.name,Number(x.price)||0)}).join('');
-  });
-  $('rgItems').innerHTML=h;rgSumNow();
+  const keys=Object.keys(rgSel);
+  $('rgItems').innerHTML=keys.map(function(k){
+    const a=k.split(':');
+    return '<div class="rgrow"><div class="rgname"><b>'+esc(compName(a[0],a[1],''))+'</b><small>'+esc(RG_KIND[a[0]]||'')+' · '+esc(money(compPrice(a[0],a[1])))+'</small></div>'
+      +'<input type="number" class="rgq" min="1" step="1" data-q="'+esc(k)+'" value="'+esc(rgSel[k])+'" aria-label="Quantity">'
+      +'<button type="button" class="ghost" data-rm="'+esc(k)+'" aria-label="Remove">✕</button></div>';
+  }).join('')||'<p class="hint">Nothing added yet.</p>';
+  rgSumNow();
 }
+function rgPickDraw(){
+  const q=norm($('rgSearch').value);
+  $('rgTabs').innerHTML=[['product','Product'],['inner','Inner craft'],['outer','Outer craft'],['card','Card']].map(function(f){return '<button type="button" data-tab="'+f[0]+'"'+(f[0]===rgTab?' class="on"':'')+'>'+f[1]+'</button>'}).join('');
+  let list=rgTab==='product'
+    ?prods.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name))}).map(function(p){return{t:'product',id:p.id,name:p.name,price:giftPrice(p)}})
+    :craftAll.filter(function(x){return x.kind===rgTab}).map(function(x){return{t:rgTab,id:x.id,name:x.name,price:Number(x.price)||0}});
+  list=list.filter(function(i){return rgSel[i.t+':'+i.id]==null&&(!q||norm(i.name).indexOf(q)>=0)});
+  $('rgPickList').innerHTML=list.map(function(i){return '<div class="rgrow"><div class="rgname"><b>'+esc(i.name)+'</b><small>'+esc(money(i.price))+'</small></div><button type="button" data-add="'+esc(i.t+':'+i.id)+'">Add</button></div>'}).join('')||'<p class="hint">Nothing to add here.</p>';
+}
+function occDraw(el,sel){sel=sel||[];el.innerHTML=OCCASIONS.map(function(o){return '<button type="button" class="tagbtn'+(sel.indexOf(o)>=0?' on':'')+'" data-o="'+esc(o)+'">'+esc(o)+'</button>'}).join('')}
+function occRead(el){return Array.prototype.map.call(el.querySelectorAll('.tagbtn.on'),function(b){return b.getAttribute('data-o')})}
+['cOcc','rgOcc'].forEach(function(id){$(id).addEventListener('click',function(e){const b=e.target.closest('.tagbtn');if(b)b.classList.toggle('on')})});
+$('rgAdd').addEventListener('click',function(){const p=$('rgPick');p.hidden=!p.hidden;if(!p.hidden){$('rgSearch').value='';rgPickDraw()}});
+$('rgTabs').addEventListener('click',function(e){const b=e.target.closest('button[data-tab]');if(b){rgTab=b.getAttribute('data-tab');rgPickDraw()}});
+$('rgPickList').addEventListener('click',function(e){const b=e.target.closest('button[data-add]');if(b){rgSel[b.getAttribute('data-add')]=1;rgItemsDraw();rgPickDraw()}});
+$('rgItems').addEventListener('click',function(e){const b=e.target.closest('button[data-rm]');if(b){delete rgSel[b.getAttribute('data-rm')];rgItemsDraw();if(!$('rgPick').hidden)rgPickDraw()}});
+$('rgThumbs').addEventListener('click',function(e){const t=e.target.closest('button[data-i]');if(!t)return;const i=+t.getAttribute('data-i');if(i>0){rgPhotos.unshift(rgPhotos.splice(i,1)[0]);rgThumbsDraw()}});
 function openReadyForm(r){
   startCraftPub();
   rgEdit=r?{id:r.id,createdAt:r.createdAt}:{id:newId(),isNew:true};
@@ -2880,7 +2918,7 @@ function openReadyForm(r){
   rgSel={};(r&&r.items||[]).forEach(function(it){rgSel[it.t+':'+it.id]=Number(it.qty)||1});
   $('rgN').value=r?(r.name||''):'';$('rgD').value=r?(r.desc||''):'';
   $('rgP').value=(r&&typeof r.special==='number')?r.special:'';$('rgH').checked=!!(r&&r.hidden);
-  $('rgSearch').value='';$('rgDel').hidden=!r;rgMsg('');
+  $('rgSearch').value='';$('rgPick').hidden=true;occDraw($('rgOcc'),r&&r.occ);$('rgDel').hidden=!r;rgMsg('');
   pmFromMat=true;openPM();pmShow('ready');rgThumbsDraw();rgItemsDraw();
 }
 $('rgF').addEventListener('change',function(){
@@ -2888,7 +2926,7 @@ $('rgF').addEventListener('change',function(){
   files.forEach(function(f){shrink(f,function(url){if(rgPhotos.length<4){rgPhotos.push(url);rgThumbsDraw()}})});
 });
 $('rgThumbs').addEventListener('click',function(e){if(e.target.id==='rgRm'){rgPhotos=[];rgThumbsDraw()}});
-$('rgSearch').addEventListener('input',rgItemsDraw);
+$('rgSearch').addEventListener('input',rgPickDraw);
 $('rgItems').addEventListener('change',function(e){
   const c=e.target.closest('[data-k]');
   if(c){const k=c.getAttribute('data-k');if(c.checked){const qi=$('rgItems').querySelector('[data-q="'+k.replace(/"/g,'\\"')+'"]');rgSel[k]=Math.max(1,parseInt(qi&&qi.value,10)||1)}else delete rgSel[k];rgSumNow();return}
@@ -2903,7 +2941,7 @@ $('rgSave').addEventListener('click',async function(){
   if(!keys.length){rgMsg('Choose what is inside.');return}
   const now=Date.now();
   const items=keys.map(function(k){const a=k.split(':');return {t:a[0],id:a[1],qty:Number(rgSel[k])||1,name:compName(a[0],a[1],'')}});
-  const d={name:name,desc:$('rgD').value.trim(),items:items,hidden:$('rgH').checked,createdAt:rgEdit.createdAt||now,updatedAt:now};
+  const d={name:name,desc:$('rgD').value.trim(),items:items,occ:occRead($('rgOcc')),hidden:$('rgH').checked,createdAt:rgEdit.createdAt||now,updatedAt:now};
   if(rgPhotos[0])d.photo=rgPhotos[0];
   if(rgPhotos.length>1)d.photos=rgPhotos.slice(1);
   const sp=parseFloat($('rgP').value);if(!isNaN(sp)&&sp>=0)d.special=sp;
@@ -2914,7 +2952,7 @@ $('rgSave').addEventListener('click',async function(){
 });
 $('rgDel').addEventListener('click',async function(){
   if(!rgEdit||rgEdit.isNew)return;
-  if(!window.confirm('Delete this ready-made gift?'))return;
+  if(!window.confirm('Delete this pre-curated gift?'))return;
   try{await deleteDoc(doc(db,'readyGifts',rgEdit.id));closePM()}catch(err){rgMsg('Could not delete: '+niceErr(err))}
 });
 

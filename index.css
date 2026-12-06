@@ -358,7 +358,21 @@ div.fvrow{cursor:default}
 .hrow-h button.ghost{width:auto;padding:6px 14px;font-size:.85rem;border-radius:999px;flex:none}
 .hrow-s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hrow-s::-webkit-scrollbar{display:none}
-.hslide{flex:0 0 82%;max-width:340px;scroll-snap-align:start}
+/* Card width in a row: 44% = about 2 cards on screen, 62% = about 1.5 cards. Change this one number to switch. */
+.hrow{--hcard:44%}
+.hslide{flex:0 0 var(--hcard);min-width:0;scroll-snap-align:start}
+.hslide .pc2{height:100%}
+.hslide .pinfo{padding:6px 8px 8px;gap:3px}
+.hslide .pname{font-size:.78rem;line-height:1.25;min-height:2.5em}
+.hslide .pprice{font-size:.88rem}
+.hslide .chip{padding:0 6px;font-size:.64rem}
+.hslide .prow{gap:6px}
+.hslide .prow>*{min-height:34px;font-size:.78rem}
+.hslide .prow svg,.hslide .prow img{width:18px;height:18px}
+.hgift b{font-size:.78rem;line-height:1.25}
+.hgift span{font-size:.88rem;font-weight:700;color:#C20019}
 .hgift{display:block;width:100%;padding:0 0 12px;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .hgift img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
 .hgift b,.hgift span{display:block;padding:8px 12px 0}
+
+.hslide .gadd{min-height:34px;font-size:.78rem;padding:0 8px}

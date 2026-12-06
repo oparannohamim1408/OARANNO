@@ -533,3 +533,24 @@ a.pmb{text-decoration:none}
 
 .dgrip{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:1.6rem;line-height:1;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:10px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
 .staff-product.dragging{opacity:.75;outline:2px solid var(--accent)}
+
+.hrow{grid-column:1/-1;min-width:0;margin:0 0 18px;--hcard:44%}
+.hrow-h{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
+.hrow-h h2{margin:0;font-size:1.05rem}
+.hrow-h button.ghost{width:auto;padding:6px 14px;font-size:.85rem;border-radius:999px;flex:none}
+.hrow-s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hrow-s::-webkit-scrollbar{display:none}
+.hslide{flex:0 0 var(--hcard);min-width:0;scroll-snap-align:start}
+.hslide .pc2{height:100%}
+.hslide .pinfo{padding:6px 8px 8px;gap:3px}
+.hslide .pname{font-size:.78rem;min-height:2.5em}
+.hslide .pprice{font-size:.88rem}
+.hslide .chip{padding:0 6px;font-size:.64rem}
+.hslide .gadd{min-height:34px;font-size:.78rem;padding:0 8px}
+.rgrow{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.rgname{flex:1;min-width:0}.rgname small{display:block;color:var(--muted)}
+.rgrow .rgq{width:64px;flex:none}
+.rgth{position:relative;padding:0;border:2px solid transparent;border-radius:12px;background:none;overflow:hidden}
+.rgth.main{border-color:var(--accent)}
+.rgth img{display:block;width:72px;height:72px;object-fit:cover}
+.rgth span{position:absolute;left:0;right:0;bottom:0;background:var(--accent);color:#fff;font-size:.65rem;padding:1px 0;text-align:center}
