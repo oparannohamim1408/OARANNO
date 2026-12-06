@@ -108,7 +108,6 @@
 
 <div class="infolinks" id="infoLinks"></div>
 <footer class="foot" id="foot">
-<a class="igl" href="https://www.instagram.com/oparanno" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="16" rx="4" width="16" x="4" y="4"></rect><circle cx="12" cy="12" r="3"></circle><line x1="16.5" x2="16.5" y1="7.5" y2="7.501"></line></svg><span>Instagram · oparanno</span></a>
 <div class="foot2"><span>Oparanno</span><button class="linkbtn" id="signin2" type="button">Login / Create account</button></div>
 </footer>
 </main>
@@ -2345,11 +2344,23 @@ onSnapshot(collection(db, "pages"), function(snap) {
   }), $("infopage").hidden || openInfo(infoCur);
 }, function() {
 });
-function renderInfoLinks() {
-  $("infoLinks").innerHTML = INFO_IDS.map(function(id) {
-    return '<button type="button" data-info="' + id + '" data-notr>' + esc(infoTitle(id)) + "</button>";
-  }).join("") + '<span data-notr><button type="button" class="lg' + (LANG === "en" ? " on" : "") + '" data-lang="en">English</button> <button type="button" class="lg' + (LANG === "bn" ? " on" : "") + '" data-lang="bn">বাংলা</button></span>';
+// Footer panel: Support / Policy / About Us on the left, social links on the right.
+var IG_URL='https://www.instagram.com/oparanno',FB_URL='https://www.facebook.com/oparanno',footPol=false;
+function renderInfoLinks(){
+  var bn=LANG==='bn',pol=['delivery','returns','privacy'].filter(function(id){return INFO_IDS.indexOf(id)>=0});
+  var ig='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5"/><circle cx="12" cy="12" r="3.4"/><circle cx="16.6" cy="7.4" r=".6" fill="#fff"/></svg>';
+  var fb='<svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21z"/></svg>';
+  $('infoLinks').innerHTML='<div class="fpanel" data-notr><div class="fleft">'
+    +(INFO_IDS.indexOf('contact')>=0?'<button type="button" data-info="contact">'+(bn?'সহায়তা':'Support')+'</button>':'')
+    +'<button type="button" data-fpol="1" aria-expanded="'+footPol+'">'+(bn?'নীতিমালা':'Policy')+'</button>'
+    +(footPol?'<div class="fsub">'+pol.map(function(id){return '<button type="button" data-info="'+id+'">'+esc(infoTitle(id))+'</button>'}).join('')+'</div>':'')
+    +(INFO_IDS.indexOf('about')>=0?'<button type="button" data-info="about">'+(bn?'আমাদের সম্পর্কে':'About Us')+'</button>':'')
+    +'</div><div class="fright"><div class="ffollow">Follow US</div><div class="ficons">'
+    +'<a class="fig" href="'+IG_URL+'" target="_blank" rel="noopener noreferrer" aria-label="Instagram">'+ig+'</a>'
+    +'<a class="ffb" href="'+FB_URL+'" target="_blank" rel="noopener noreferrer" aria-label="Facebook">'+fb+'</a></div></div></div>'
+    +'<span class="flang" data-notr><button type="button" class="lg'+(LANG==='en'?' on':'')+'" data-lang="en">English</button> <button type="button" class="lg'+(LANG==='bn'?' on':'')+'" data-lang="bn">বাংলা</button></span>';
 }
+$('infoLinks').addEventListener('click',function(e){if(e.target.closest('[data-fpol]')){footPol=!footPol;renderInfoLinks()}});
 $("infoLinks").addEventListener("click", function(e) {
   let b = e.target.closest("[data-info]");
   if (b) {
