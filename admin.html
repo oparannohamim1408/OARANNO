@@ -1245,8 +1245,16 @@ $('cchips').addEventListener('click',function(e){var b=e.target.closest('button'
     sl.scrollLeft=0;
   }
   build(DEF);
-  // Pictures chosen in the admin panel (settings/slider); the built-in set is the fallback.
-  onSnapshot(doc(db,'settings','slider'),function(s){var d=s.exists()?s.data():null;build(d&&Array.isArray(d.slides)&&d.slides.length?d.slides:DEF)},function(){});
+  // Pictures chosen in the admin panel (settings/slider + sliderPics); the built-in set is the fallback.
+  var cfg=null,pics={};
+  function apply(){
+    if(!cfg){build(DEF);return}
+    var list=cfg.map(function(s){return{cat:s.cat,url:s.pic?pics[s.pic]:s.url}});
+    if(list.some(function(s){return!s.url}))return; // wait until every picture has arrived
+    build(list);
+  }
+  onSnapshot(doc(db,'settings','slider'),function(s){var d=s.exists()?s.data():null;cfg=d&&Array.isArray(d.slides)&&d.slides.length?d.slides:null;apply()},function(){});
+  onSnapshot(collection(db,'sliderPics'),function(q){pics={};q.forEach(function(d){pics[d.id]=d.data().data});apply()},function(){});
 
   function idx(){return Math.round(sl.scrollLeft/(sl.clientWidth||1))}
   function dot(){var i=idx()%n;for(var k=0;k<dots.length;k++)dots[k].classList.toggle('on',k===i)}
@@ -2371,14 +2379,16 @@ $('nfAll').addEventListener('click',async function(){
 });
 
 /* ---------- Home slider editor (owner only) ---------- */
-const SL_MAX=8,SL_W=1640,SL_H=624;
-let slDraft=[],slBusy=false,slPick=-1,slArm=0;
+// Pictures are stored in Firestore: one small document per picture (sliderPics/{id}) plus the list in settings/slider.
+const SL_MAX=8,SL_W=1400,SL_H=532,SL_BYTES=150*1024;
+let slDraft=[],slPrev=[],slBusy=false,slPick=-1,slArm=0;
 function slMsg(t,ok){const m=$('slMsg');m.textContent=t||'';m.className='msg'+(ok?' ok':'')}
-function slErr(e){return (e&&e.code)==='permission-denied'||(e&&e.code)==='storage/unauthorized'?'Not allowed yet. Add the slider rules in Firebase (Firestore and Storage).':((e&&e.message)||'Something went wrong.')}
+function slErr(e){return (e&&e.code)==='permission-denied'?'Not allowed yet. Publish the new Firestore rules (settings and sliderPics).':((e&&e.message)||'Something went wrong.')}
+function slPlain(list){return list.map(function(s){return{cat:s.cat,url:s.url,pic:s.pic}})}
 function slRender(){
   const opts=function(sel){return Object.keys(CAT_LABELS).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(CAT_LABELS[k])+'</option>'}).join('')};
   $('slList').innerHTML=slDraft.map(function(s,i){
-    return '<div class="slrow" data-i="'+i+'"><img src="'+esc(s.prev||s.url)+'" alt=""><div class="slctl"><select data-sl="cat" aria-label="Category">'+opts(s.cat)+'</select><div class="slbtn">'
+    return '<div class="slrow" data-i="'+i+'"><img src="'+esc(s.prev||s.url||'')+'" alt=""><div class="slctl"><select data-sl="cat" aria-label="Category">'+opts(s.cat)+'</select><div class="slbtn">'
       +'<button type="button" class="ghost" data-sl="pick">Change</button>'
       +'<button type="button" class="ghost" data-sl="up" aria-label="Move up"'+(i?'':' disabled')+'>↑</button>'
       +'<button type="button" class="ghost" data-sl="down" aria-label="Move down"'+(i<slDraft.length-1?'':' disabled')+'>↓</button>'
@@ -2386,6 +2396,7 @@ function slRender(){
   }).join('');
   $('slAdd').disabled=slBusy||slDraft.length>=SL_MAX;$('slSave').disabled=slBusy;$('slReset').disabled=slBusy;
 }
+// Crops to the slider shape and lowers the quality step by step until the picture is small enough to store.
 function slCompress(file){
   return new Promise(function(res,rej){
     const img=new Image(),url=URL.createObjectURL(file);
@@ -2393,18 +2404,28 @@ function slCompress(file){
       const c=document.createElement('canvas');c.width=SL_W;c.height=SL_H;
       const r=Math.max(SL_W/img.width,SL_H/img.height),w=img.width*r,h=img.height*r;
       c.getContext('2d').drawImage(img,(SL_W-w)/2,(SL_H-h)/2,w,h);URL.revokeObjectURL(url);
-      c.toBlob(function(b){b?res(b):rej(new Error('Could not process this picture.'))},'image/jpeg',0.82);
+      (function enc(q){c.toBlob(function(b){
+        if(!b)return rej(new Error('Could not process this picture.'));
+        if(b.size<=SL_BYTES||q<=0.5)res(b);else enc(q-0.1);
+      },'image/jpeg',q)})(0.85);
     };
     img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('This file is not a picture.'))};
     img.src=url;
   });
 }
+function slDataUrl(blob){return new Promise(function(res,rej){const r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsDataURL(blob)})}
 async function openSlider(){
   if(role!=='owner')return;
   $('slEd').hidden=false;syncOverflow();slMsg('');
   let list=null;
   try{const s=await getDoc(doc(db,'settings','slider'));if(s.exists()&&Array.isArray(s.data().slides)&&s.data().slides.length)list=s.data().slides}catch(e){}
-  slDraft=(list||window.SLIDER_DEFAULTS||[]).map(function(s){return{cat:s.cat,url:s.url}});slRender();
+  slPrev=(list||[]).filter(function(s){return s.pic}).map(function(s){return s.pic});
+  slDraft=await Promise.all((list||window.SLIDER_DEFAULTS||[]).map(async function(s){
+    if(!s.pic)return{cat:s.cat,url:s.url};
+    let prev='';try{const p=await getDoc(doc(db,'sliderPics',s.pic));if(p.exists())prev=p.data().data}catch(e){}
+    return{cat:s.cat,pic:s.pic,prev:prev};
+  }));
+  slRender();
 }
 async function slSave(){
   if(role!=='owner'||slBusy)return;
@@ -2412,16 +2433,20 @@ async function slSave(){
   try{
     const out=[];
     for(let i=0;i<slDraft.length;i++){
-      const s=slDraft[i];let url=s.url;
+      const s=slDraft[i];
       if(s.blob){
-        const r=sref(storage,'slider/'+Date.now()+'-'+i+'.jpg');
-        await new Promise(function(ok,no){uploadBytesResumable(r,s.blob,{contentType:'image/jpeg'}).on('state_changed',null,no,ok)});
-        url=await getDownloadURL(r);
-      }
-      out.push({cat:s.cat,url:url});
+        const id='p'+Date.now().toString(36)+i;
+        await setDoc(doc(db,'sliderPics',id),{data:await slDataUrl(s.blob),updatedAt:Date.now()});
+        out.push({cat:s.cat,pic:id});
+      }else if(s.pic)out.push({cat:s.cat,pic:s.pic});
+      else out.push({cat:s.cat,url:s.url});
     }
     await setDoc(doc(db,'settings','slider'),{slides:out,updatedAt:Date.now(),updatedBy:user.uid});
-    slDraft=out.map(function(s){return{cat:s.cat,url:s.url}});slMsg('Saved. The home page now shows these pictures.',true);
+    const keep=out.filter(function(s){return s.pic}).map(function(s){return s.pic});
+    await Promise.all(slPrev.filter(function(id){return keep.indexOf(id)<0}).map(function(id){return deleteDoc(doc(db,'sliderPics',id)).catch(function(){})}));
+    slPrev=keep;
+    slDraft=out.map(function(s,i){return Object.assign({},s,{prev:slDraft[i].prev})});
+    slMsg('Saved. The home page now shows these pictures.',true);
   }catch(err){slMsg(slErr(err))}
   finally{slBusy=false;slRender()}
 }
@@ -2431,14 +2456,17 @@ $('slSave').addEventListener('click',slSave);
 $('slReset').addEventListener('click',async function(){
   if(Date.now()>slArm){slArm=Date.now()+4000;this.textContent='Tap again to confirm';const b=this;setTimeout(function(){b.textContent='Reset to default'},4000);return}
   slArm=0;this.textContent='Reset to default';slBusy=true;slRender();
-  try{await deleteDoc(doc(db,'settings','slider'));slDraft=(window.SLIDER_DEFAULTS||[]).map(function(s){return{cat:s.cat,url:s.url}});slMsg('Default pictures restored.',true)}
-  catch(err){slMsg(slErr(err))}finally{slBusy=false;slRender()}
+  try{
+    await deleteDoc(doc(db,'settings','slider'));
+    await Promise.all(slPrev.map(function(id){return deleteDoc(doc(db,'sliderPics',id)).catch(function(){})}));
+    slPrev=[];slDraft=slPlain(window.SLIDER_DEFAULTS||[]);slMsg('Default pictures restored.',true);
+  }catch(err){slMsg(slErr(err))}finally{slBusy=false;slRender()}
 });
 $('slFile').addEventListener('change',async function(e){
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
     const blob=await slCompress(f),prev=URL.createObjectURL(blob);
-    if(slPick>=0){slDraft[slPick].blob=blob;slDraft[slPick].prev=prev}else slDraft.push({cat:'gift',url:'',blob:blob,prev:prev});
+    if(slPick>=0){const s=slDraft[slPick];s.blob=blob;s.prev=prev;delete s.url}else slDraft.push({cat:'gift',blob:blob,prev:prev});
     slMsg('');slRender();
   }catch(err){slMsg(slErr(err))}
 });

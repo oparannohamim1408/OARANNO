@@ -721,8 +721,16 @@ $("cchips").addEventListener("click", function(e) {
     sl.scrollLeft=0;
   }
   build(DEF);
-  // Pictures chosen in the admin panel (settings/slider); the built-in set is the fallback.
-  onSnapshot(doc(db,'settings','slider'),function(s){var d=s.exists()?s.data():null;build(d&&Array.isArray(d.slides)&&d.slides.length?d.slides:DEF)},function(){});
+  // Pictures chosen in the admin panel (settings/slider + sliderPics); the built-in set is the fallback.
+  var cfg=null,pics={};
+  function apply(){
+    if(!cfg){build(DEF);return}
+    var list=cfg.map(function(s){return{cat:s.cat,url:s.pic?pics[s.pic]:s.url}});
+    if(list.some(function(s){return!s.url}))return; // wait until every picture has arrived
+    build(list);
+  }
+  onSnapshot(doc(db,'settings','slider'),function(s){var d=s.exists()?s.data():null;cfg=d&&Array.isArray(d.slides)&&d.slides.length?d.slides:null;apply()},function(){});
+  onSnapshot(collection(db,'sliderPics'),function(q){pics={};q.forEach(function(d){pics[d.id]=d.data().data});apply()},function(){});
 
   function idx() {
     return Math.round(sl.scrollLeft / (sl.clientWidth || 1));
