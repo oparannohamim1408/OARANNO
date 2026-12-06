@@ -181,7 +181,6 @@
   </div>
   <div class="infolinks" id="infoLinks"></div>
     <footer class="foot" id="foot">
-    <a class="igl" href="https://www.instagram.com/oparanno" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3"/><line x1="16.5" y1="7.5" x2="16.5" y2="7.501"/></svg><span>Instagram · oparanno</span></a>
     <div class="foot2"><span>Oparanno</span><button type="button" class="linkbtn" id="signin2">Login / Create account</button></div>
   </footer>
 </main>
@@ -2878,7 +2877,7 @@ function rgSumNow(){
 }
 function rgThumbsDraw(){
   $('rgThumbs').innerHTML=rgPhotos.map(function(u,i){
-    return '<button type="button" class="rgth'+(i?'':' main')+'" data-i="'+i+'" aria-label="'+(i?'Make this the main picture':'Main picture')+'"><img src="'+esc(u)+'" alt="">'+(i?'':'<span>Main</span>')+'</button>';
+    return '<div class="rgth'+(i?'':' main')+'" data-i="'+i+'" role="button" tabindex="0" aria-label="'+(i?'Make this the main picture':'Main picture')+'"><img src="'+esc(u)+'" alt="">'+(i?'':'<span>Main</span>')+'<b class="rgx" data-del="'+i+'" aria-label="Remove picture">✕</b></div>';
   }).join('')+(rgPhotos.length?'<button type="button" class="ghost" id="rgRm">Remove all</button>':'')
     +(rgPhotos.length>1?'<p class="hint" style="flex-basis:100%;margin:4px 0 0">Tap a picture to make it the main one.</p>':'');
 }
@@ -2910,7 +2909,13 @@ $('rgAdd').addEventListener('click',function(){const p=$('rgPick');p.hidden=!p.h
 $('rgTabs').addEventListener('click',function(e){const b=e.target.closest('button[data-tab]');if(b){rgTab=b.getAttribute('data-tab');rgPickDraw()}});
 $('rgPickList').addEventListener('click',function(e){const b=e.target.closest('button[data-add]');if(b){rgSel[b.getAttribute('data-add')]=1;rgItemsDraw();rgPickDraw()}});
 $('rgItems').addEventListener('click',function(e){const b=e.target.closest('button[data-rm]');if(b){delete rgSel[b.getAttribute('data-rm')];rgItemsDraw();if(!$('rgPick').hidden)rgPickDraw()}});
-$('rgThumbs').addEventListener('click',function(e){const t=e.target.closest('button[data-i]');if(!t)return;const i=+t.getAttribute('data-i');if(i>0){rgPhotos.unshift(rgPhotos.splice(i,1)[0]);rgThumbsDraw()}});
+$('rgThumbs').addEventListener('click',function(e){
+  const x=e.target.closest('[data-del]');
+  if(x){rgPhotos.splice(+x.getAttribute('data-del'),1);rgThumbsDraw();return}
+  const t=e.target.closest('.rgth');if(!t)return;
+  const i=+t.getAttribute('data-i');
+  if(i>0){rgPhotos.unshift(rgPhotos.splice(i,1)[0]);rgThumbsDraw()}
+});
 function openReadyForm(r){
   startCraftPub();
   rgEdit=r?{id:r.id,createdAt:r.createdAt}:{id:newId(),isNew:true};
@@ -3130,10 +3135,23 @@ onSnapshot(collection(db,'pages'),function(snap){
   pagesData={};snap.docs.forEach(function(d){pagesData[d.id]=d.data()});
   if(!$('infopage').hidden)openInfo(infoCur);
 },function(){});
+// Footer panel: Support / Policy / About Us on the left, social links on the right.
+var IG_URL='https://www.instagram.com/oparanno',FB_URL='https://www.facebook.com/oparanno',footPol=false;
 function renderInfoLinks(){
-  $('infoLinks').innerHTML=INFO_IDS.map(function(id){return '<button type="button" data-info="'+id+'" data-notr>'+esc(infoTitle(id))+'</button>'}).join('')
-    +'<span data-notr><button type="button" class="lg'+(LANG==='en'?' on':'')+'" data-lang="en">English</button> <button type="button" class="lg'+(LANG==='bn'?' on':'')+'" data-lang="bn">বাংলা</button></span>';
+  var bn=LANG==='bn',pol=['delivery','returns','privacy'].filter(function(id){return INFO_IDS.indexOf(id)>=0});
+  var ig='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5"/><circle cx="12" cy="12" r="3.4"/><circle cx="16.6" cy="7.4" r=".6" fill="#fff"/></svg>';
+  var fb='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="#fff"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21z"/></svg>';
+  $('infoLinks').innerHTML='<div class="fpanel" data-notr><div class="fleft">'
+    +(INFO_IDS.indexOf('contact')>=0?'<button type="button" data-info="contact">'+(bn?'সহায়তা':'Support')+'</button>':'')
+    +'<button type="button" data-fpol="1" aria-expanded="'+footPol+'">'+(bn?'নীতিমালা':'Policy')+'</button>'
+    +(footPol?'<div class="fsub">'+pol.map(function(id){return '<button type="button" data-info="'+id+'">'+esc(infoTitle(id))+'</button>'}).join('')+'</div>':'')
+    +(INFO_IDS.indexOf('about')>=0?'<button type="button" data-info="about">'+(bn?'আমাদের সম্পর্কে':'About Us')+'</button>':'')
+    +'</div><div class="fright"><div class="ffollow">Follow US</div><div class="ficons">'
+    +'<a class="fig" href="'+IG_URL+'" target="_blank" rel="noopener noreferrer" aria-label="Instagram">'+ig+'</a>'
+    +'<a class="ffb" href="'+FB_URL+'" target="_blank" rel="noopener noreferrer" aria-label="Facebook">'+fb+'</a></div></div></div>'
+    ;
 }
+$('infoLinks').addEventListener('click',function(e){if(e.target.closest('[data-fpol]')){footPol=!footPol;renderInfoLinks()}});
 $('infoLinks').addEventListener('click',function(e){
   const b=e.target.closest('[data-info]');if(b){openInfo(b.getAttribute('data-info'));return}
   const l=e.target.closest('[data-lang]');if(l)setLang(l.getAttribute('data-lang'));

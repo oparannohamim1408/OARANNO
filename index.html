@@ -2348,8 +2348,8 @@ onSnapshot(collection(db, "pages"), function(snap) {
 var IG_URL='https://www.instagram.com/oparanno',FB_URL='https://www.facebook.com/oparanno',footPol=false;
 function renderInfoLinks(){
   var bn=LANG==='bn',pol=['delivery','returns','privacy'].filter(function(id){return INFO_IDS.indexOf(id)>=0});
-  var ig='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5"/><circle cx="12" cy="12" r="3.4"/><circle cx="16.6" cy="7.4" r=".6" fill="#fff"/></svg>';
-  var fb='<svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21z"/></svg>';
+  var ig='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5"/><circle cx="12" cy="12" r="3.4"/><circle cx="16.6" cy="7.4" r=".6" fill="#fff"/></svg>';
+  var fb='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="#fff"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21z"/></svg>';
   $('infoLinks').innerHTML='<div class="fpanel" data-notr><div class="fleft">'
     +(INFO_IDS.indexOf('contact')>=0?'<button type="button" data-info="contact">'+(bn?'সহায়তা':'Support')+'</button>':'')
     +'<button type="button" data-fpol="1" aria-expanded="'+footPol+'">'+(bn?'নীতিমালা':'Policy')+'</button>'
@@ -2358,7 +2358,7 @@ function renderInfoLinks(){
     +'</div><div class="fright"><div class="ffollow">Follow US</div><div class="ficons">'
     +'<a class="fig" href="'+IG_URL+'" target="_blank" rel="noopener noreferrer" aria-label="Instagram">'+ig+'</a>'
     +'<a class="ffb" href="'+FB_URL+'" target="_blank" rel="noopener noreferrer" aria-label="Facebook">'+fb+'</a></div></div></div>'
-    +'<span class="flang" data-notr><button type="button" class="lg'+(LANG==='en'?' on':'')+'" data-lang="en">English</button> <button type="button" class="lg'+(LANG==='bn'?' on':'')+'" data-lang="bn">বাংলা</button></span>';
+    ;
 }
 $('infoLinks').addEventListener('click',function(e){if(e.target.closest('[data-fpol]')){footPol=!footPol;renderInfoLinks()}});
 $("infoLinks").addEventListener("click", function(e) {
