@@ -7,7 +7,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
 main{max-width:960px;margin:0 auto;padding:6px 4px 48px;display:flex;flex-direction:column}
 h1{font-size:1.5rem;margin:0 0 2px}
-.sub{color:var(--muted);margin:0 0 12px;font-size:.95rem}
+.sub{color:var(--muted);margin:0 0 8px;font-size:.95rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -536,7 +536,8 @@ a.pmb{text-decoration:none}
 
 .hrow{grid-column:1/-1;min-width:0;margin:0 0 18px;--hcard:44%}
 .hrow:last-child{margin-bottom:0}
-.hrow-h{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
+.hrow:last-child .hrow-s{padding-bottom:0}
+.hrow-h{display:flex;align-items:center;justify-content:space-between;padding:0 4px 6px}
 .hrow-h h2{margin:0;font-size:1.05rem}
 .hrow-h button.ghost{width:auto;padding:6px 14px;font-size:.85rem;border-radius:999px;flex:none}
 .hrow-s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -559,7 +560,7 @@ a.pmb{text-decoration:none}
 .foot{order:7;margin:0;padding:0;border-top:0;height:var(--fgap);display:flex;align-items:center;justify-content:center}
 .foot .foot2{font-size:.8rem;line-height:1}
 .foot .linkbtn{padding:0;font-size:.8rem;line-height:1}
-#listcard{margin-bottom:0}
+#listcard{margin:0;padding:0}
 /* Footer: the "Oparanno / Login" line sits inside the gap above the panel; the gap below it is the same size. Change --fgap to adjust both. */
 .infolinks{order:8;display:block;margin:0;padding:0}
 .fpanel{display:flex;align-items:flex-start;gap:12px;background:#F6F3EF;border-radius:14px;padding:16px 16px 16px 18px}
@@ -582,5 +583,9 @@ a.pmb{text-decoration:none}
 .rgth img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
 .rgx{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:.7rem;line-height:20px;text-align:center}
 
-:root{--fgap:24px}
+:root{--fgap:16px}
 main{padding-bottom:calc(var(--navh,72px) + var(--fgap))}
+
+.hslide.hmore{flex:0 0 30%}
+.hmore-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;min-height:150px;padding:0 8px;background:#fff;color:#C20019;border:1px dashed var(--line);border-radius:14px;font-size:.85rem;font-weight:700;box-shadow:none}
+.hmore-b i{font-style:normal;font-size:1.6rem;line-height:1}

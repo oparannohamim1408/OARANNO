@@ -631,7 +631,7 @@ function homeRows() {
       cards = list.slice(0, HOME_MAX).map(function(p) { return '<div class="hslide">' + rowHtml(p) + "</div>"; });
     }
     if (!total) return "";
-    return '<section class="hrow"><div class="hrow-h"><h2>' + esc(r[1]) + "</h2>" + (total > HOME_MAX ? '<button type="button" class="ghost" data-more="' + c + '">See more</button>' : "") + '</div><div class="hrow-s">' + cards.join("") + "</div></section>";
+    return '<section class="hrow"><div class="hrow-h"><h2>' + esc(r[1]) + "</h2>" + '</div><div class="hrow-s">' + cards.join("") + (total > HOME_MAX ? '<div class="hslide hmore"><button type="button" class="hmore-b" data-more="' + c + '"><span>See more</span><i>›</i></button></div>' : "") + "</div></section>";
   }).join("");
 }
 $("rows").addEventListener("click", function(e) {
@@ -1009,8 +1009,9 @@ function renderGift(){
   if(!gSel.length&&!gTags.length){
     $('gGrid').innerHTML=G_ROWS.map(function(r){
       var list=giftItems([r[0]]);if(!list.length)return '';
-      return '<section class="hrow"><div class="hrow-h"><h2>'+esc(r[1])+'</h2>'+(list.length>G_MAX?'<button type="button" class="ghost" data-gmore="'+r[0]+'">See more</button>':'')+'</div><div class="hrow-s">'
-        +list.slice(0,G_MAX).map(function(it){return '<div class="hslide">'+gCardHtml(it)+'</div>'}).join('')+'</div></section>';
+      return '<section class="hrow"><div class="hrow-h"><h2>'+esc(r[1])+'</h2>'+'</div><div class="hrow-s">'
+        +list.slice(0,G_MAX).map(function(it){return '<div class="hslide">'+gCardHtml(it)+'</div>'}).join('')
+        +(list.length>G_MAX?'<div class="hslide hmore"><button type="button" class="hmore-b" data-gmore="'+r[0]+'"><span>See more</span><i>›</i></button></div>':'')+'</div></section>';
     }).join('')||'<div class="empty" style="grid-column:1/-1">Nothing here yet.</div>';
     return;
   }
@@ -2479,6 +2480,10 @@ function dateToday() {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
+
+/* Keeps the page content one gap above the bottom menu, whatever its height. */
+function syncNavH(){var n=document.getElementById('bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
+syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
 </script>
 </body>
 </html>

@@ -1836,8 +1836,9 @@ function renderGift(){
   if(!gSel.length&&!gTags.length){
     $('gGrid').innerHTML=G_ROWS.map(function(r){
       var list=giftItems([r[0]]);if(!list.length)return '';
-      return '<section class="hrow"><div class="hrow-h"><h2>'+esc(r[1])+'</h2>'+(list.length>G_MAX?'<button type="button" class="ghost" data-gmore="'+r[0]+'">See more</button>':'')+'</div><div class="hrow-s">'
-        +list.slice(0,G_MAX).map(function(it){return '<div class="hslide">'+gCardHtml(it)+'</div>'}).join('')+'</div></section>';
+      return '<section class="hrow"><div class="hrow-h"><h2>'+esc(r[1])+'</h2>'+'</div><div class="hrow-s">'
+        +list.slice(0,G_MAX).map(function(it){return '<div class="hslide">'+gCardHtml(it)+'</div>'}).join('')
+        +(list.length>G_MAX?'<div class="hslide hmore"><button type="button" class="hmore-b" data-gmore="'+r[0]+'"><span>See more</span><i>›</i></button></div>':'')+'</div></section>';
     }).join('')||'<div class="empty" style="grid-column:1/-1">Nothing here yet.</div>';
     return;
   }
@@ -3342,6 +3343,10 @@ setInterval(function(){if(!$('report').hidden)renderReport()},60000);
 // Wait for Firebase to answer before showing anything.
 if(!joining)show('loading');
 
+
+/* Keeps the page content one gap above the bottom menu, whatever its height. */
+function syncNavH(){var n=document.getElementById('bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
+syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
 </script>
 </body>
 </html>
