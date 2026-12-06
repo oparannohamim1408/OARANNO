@@ -352,9 +352,10 @@ div.fvrow{cursor:default}
 #nsMsg:empty{display:none}
 .nsempty{padding:14px;border-radius:12px;background:var(--soft);color:var(--muted);font-size:.9rem;text-align:center}
 
-.hrow{margin:0 0 18px}
+.hrow{grid-column:1/-1;min-width:0;margin:0 0 18px}
 .hrow-h{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
 .hrow-h h2{margin:0;font-size:1.05rem}
+.hrow-h button.ghost{width:auto;padding:6px 14px;font-size:.85rem;border-radius:999px;flex:none}
 .hrow-s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hrow-s::-webkit-scrollbar{display:none}
 .hslide{flex:0 0 82%;max-width:340px;scroll-snap-align:start}
