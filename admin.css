@@ -530,3 +530,6 @@ a.pmb{text-decoration:none}
 .slrow img{flex:none;width:96px;aspect-ratio:820/312;object-fit:cover;border-radius:8px}
 .slctl{flex:1;min-width:0}.slctl select{width:100%;margin-bottom:6px}
 .slbtn,.slbar{display:flex;flex-wrap:wrap;gap:6px}.slbar{margin-top:10px}
+
+.dgrip{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:1.6rem;line-height:1;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:10px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.staff-product.dragging{opacity:.75;outline:2px solid var(--accent)}

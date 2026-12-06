@@ -144,7 +144,7 @@
   <div class="card" id="detailcard" hidden><div id="detailcontent"></div><button type="button" class="ghost" id="closedetail">Close details</button></div>
   <section id="matpage" hidden>
       <div id="matMenu" hidden></div>
-      <div id="matHead" hidden><button type="button" class="ghost" id="matBack">&larr; Materials</button><h2 id="matTitle" style="margin:10px 0 6px;font-size:1.15rem"></h2></div>
+      <div id="matHead" hidden><button type="button" class="ghost" id="matBack">&larr; Materials</button><h2 id="matTitle" style="margin:10px 0 6px;font-size:1.15rem"></h2><div class="cchips" id="matCats" hidden></div><p class="hint" id="matCatsNote" hidden></p></div>
       <div id="matList" hidden></div>
     </section>
     <div class="card" id="listcard">
@@ -463,6 +463,7 @@
         <input id="pnO" type="number" step="any" min="0" inputmode="decimal">
         <label for="pnC">Category</label>
         <select id="pnC"></select>
+        <label class="pmtog"><input type="checkbox" id="pnTR"> Show in Trending row</label>
         <label for="pnS">Size (optional, e.g. 80ml, 1pc)</label>
         <input id="pnS" autocomplete="off" placeholder="80ml">
         <label for="pnQ">Stock quantity (optional)</label>
@@ -878,12 +879,12 @@ function rowHtml(p,isSim,parentName){
   if(p.hideGift)badges+='<span class="bdg bdg-out">Gift hidden</span>';
   var name=isSim?short(p.name,parentName):p.name;
   var img=p.photo?'<button class="pimgbtn" data-a="zoom" data-id="'+id+'" aria-label="View picture of '+esc(name)+'"><img src="'+esc(p.photo)+'" alt="'+esc(name)+'"></button>':'<div class="pimgph">'+pubIcon()+'</div>';
-  var arrange=arrangeMode?'<div class="arrange-arrows"><button type="button" class="ghost arrange-btn" data-a="move-up" data-id="'+id+'" aria-label="Move up" title="Move up" '+(arrangeBusy?'disabled':'')+'>↑</button><button type="button" class="ghost arrange-btn" data-a="move-down" data-id="'+id+'" aria-label="Move down" title="Move down" '+(arrangeBusy?'disabled':'')+'>↓</button></div>':'';
+  var arrange=(arrangeMode&&curCat)?'<div class="arrange-arrows"><span class="dgrip" role="button" aria-label="Drag to reorder" title="Drag to reorder">≡</span></div>':'';
   var trash=!canEdit()?'':(pendingDel===p.id?'<button class="ib sure" data-a="del2" data-id="'+id+'">Sure?</button>':'<button class="ib" data-a="del" data-id="'+id+'" aria-label="Delete" title="Delete">'+ICON.del+'</button>');
   var icons=(canEdit()?'<button class="ib" data-a="edit" data-id="'+id+'" aria-label="Edit" title="Edit">'+ICON.edit+'</button>':'')
     +((!isSim&&canAdd())?'<button class="ib add" data-a="sim" data-id="'+id+'" aria-label="Add similar product" title="Add similar product">'+ICON.add+'</button>':'')+trash;
   var wline='<div class="staff-wholesale"><small>Wholesale</small> '+(hasW(p)?money(p.wholesale):'–')+'</div>';
-  return '<div class="pc2 staff-product'+(out?' out':'')+'"><div class="pimg">'+img+(badges?'<div class="bdgs">'+badges+'</div>':'')+'</div>'
+  return '<div class="pc2 staff-product'+(out?' out':'')+'" data-row="'+id+'"><div class="pimg">'+img+(badges?'<div class="bdgs">'+badges+'</div>':'')+'</div>'
     +'<div class="pinfo"><div class="pname">'+esc(name)+'</div><div class="prc"><span class="pprice">'+money(p.retail)+'</span>'+(p.note?'<span class="chip">'+esc(p.note)+'</span>':'')+'</div></div>'
     +'<div class="staff-product-extra">'+wline
     +(canSeeCost()?'<button class="ghost hbtn" data-a="history" data-id="'+id+'">History</button>':'')
@@ -971,7 +972,7 @@ function render(){
     if(!okP&&!okKids.length&&adding!==p.id&&editing!==p.id)return '';
     var h=(okP||editing===p.id)?(editing===p.id?editorHtml():rowHtml(p,false)):'';
     if(adding===p.id)h+=editorHtml();
-    okKids.forEach(function(k){h+=editing===k.id?editorHtml():rowHtml(k,true,p.name)});
+    if(!(arrangeMode&&curCat))okKids.forEach(function(k){h+=editing===k.id?editorHtml():rowHtml(k,true,p.name)});
     return h;
   }).join('');
   $('rows').innerHTML=html||'<div class="empty">'+(loadErr&&!items.length?'Could not load the price list: '+esc(loadErr):(items.length?'No products match your search.':(canAdd()?'No products yet. Add your first one above.':'No products yet.')))+'</div>';
@@ -1121,6 +1122,56 @@ function openEditor(mode,p){
   first.focus();first.setSelectionRange(first.value.length,first.value.length);
 }
 $('arrangeToggle').addEventListener('click',function(){arrangeMode=!arrangeMode;render();});
+/* ---------- Product page: category filter and drag-to-arrange ---------- */
+function matCatsDraw(){
+  const on=matKind==='prod';
+  $('matCats').hidden=!on;$('matCatsNote').hidden=!on;
+  if(!on)return;
+  const all=[['','All'],['trending','Trending']].concat(Object.keys(CATS).map(function(k){return[k,CATS[k]]})).concat([['none','No category']]);
+  $('matCats').innerHTML=all.map(function(f){return '<button type="button" data-fc="'+f[0]+'"'+(f[0]===curCat?' class="on"':'')+'>'+esc(f[1])+'</button>'}).join('');
+  $('matCatsNote').textContent=curCat?'Press and hold ≡ on a product, then drag it up or down.':'Choose a category, then drag ≡ to arrange the order.';
+}
+function matNote(t){
+  const n=$('matCatsNote');n.textContent=t;n.hidden=false;
+  setTimeout(matCatsDraw,2500);
+}
+$('matCats').addEventListener('click',function(e){
+  const b=e.target.closest('button[data-fc]');if(!b)return;
+  curCat=b.getAttribute('data-fc');matCatsDraw();render();
+});
+async function saveOrder(ids){
+  if(!canAdd()||arrangeBusy||!ids.length)return;
+  const key=ordKey();arrangeBusy=true;
+  try{
+    const b=writeBatch(db);
+    ids.forEach(function(id,i){const u={};u[key]=i+1;b.update(doc(db,'products',id),u)});
+    await b.commit();matNote('Order saved. The home page shows the same order.');
+  }catch(err){matNote('Could not save the order: '+niceErr(err))}
+  finally{arrangeBusy=false;render()}
+}
+let dragEl=null;
+function dragEnd(){
+  if(!dragEl)return;
+  const el=dragEl;dragEl=null;el.classList.remove('dragging');
+  saveOrder(Array.prototype.map.call($('rows').querySelectorAll('[data-row]'),function(r){return r.getAttribute('data-row')}));
+}
+$('rows').addEventListener('pointerdown',function(e){
+  const g=e.target.closest('.dgrip');
+  if(!g||!arrangeMode||!curCat||arrangeBusy)return;
+  dragEl=g.closest('[data-row]');if(!dragEl)return;
+  dragEl.classList.add('dragging');
+  try{g.setPointerCapture(e.pointerId)}catch(err){}
+  e.preventDefault();
+});
+$('rows').addEventListener('pointermove',function(e){
+  if(!dragEl)return;
+  if(e.clientY<90)window.scrollBy(0,-14);else if(e.clientY>window.innerHeight-90)window.scrollBy(0,14);
+  const over=document.elementsFromPoint(e.clientX,e.clientY).map(function(x){return x.closest?x.closest('[data-row]'):null}).find(function(x){return x&&x!==dragEl});
+  if(!over||over.parentNode!==dragEl.parentNode)return;
+  const r=over.getBoundingClientRect();
+  over.parentNode.insertBefore(dragEl,e.clientY>r.top+r.height/2?over.nextSibling:over);
+});
+['pointerup','pointercancel'].forEach(function(ev){$('rows').addEventListener(ev,dragEnd)});
 async function moveProduct(id, direction){
   if(!canAdd()||!arrangeMode||arrangeBusy)return;
   var current=items.find(function(p){return p.id===id});if(!current)return;
@@ -1587,6 +1638,7 @@ $('pnForm').addEventListener('submit',async function(e){
   const ds=$('pnD').value.trim();if(ds)p.description=ds;
   const of=parseFloat($('pnO').value);if(!isNaN(of)&&of>=0)p.offer=of;
   if($('pnC').value)p.category=$('pnC').value;
+  if($('pnTR').checked)p.trending=true;
   if($('pnU').value)p.custom=$('pnU').value;
   if($('pnHN').checked)p.hideNormal=true;
   if($('pnHG').checked)p.hideGift=true;
@@ -2733,10 +2785,12 @@ function readyPrice(r){
 function readyPartsText(r){return (r.items||[]).map(function(it){return compName(it.t,it.id,it.name)+((Number(it.qty)||1)>1?' ×'+it.qty:'')})}
 function readyOut(r){return (r.items||[]).some(function(it){if(it.t!=='product')return false;const p=prods.find(function(x){return x.id===it.id});return p&&p.stock==='out'})}
 
-const MAT_OPTS=[['prod','Product','All products'],['inner','Inner craft','Name, picture, price'],['outer','Outer craft','Name, picture, price'],['card','Card','Name, picture, price'],['ready','Ready-made Gift','Product, card and outer craft combos'],['arrange','Product Arrange','Move products up or down']];
+const MAT_OPTS=[['prod','Product','Filter by category, drag to arrange'],['inner','Inner craft','Name, picture, price'],['outer','Outer craft','Name, picture, price'],['card','Card','Name, picture, price'],['ready','Ready-made Gift','Product, card and outer craft combos']];
 const MAT_TITLE={prod:'Product',inner:'Inner craft',outer:'Outer craft',card:'Card',ready:'Ready-made Gift',arrange:'Product Arrange'};
 function matSetMode(kind){
+  const wasProd=matKind==='prod';
   matKind=kind||'';
+  if(wasProd&&matKind!=='prod'&&curCat){curCat='';syncCats()}
   document.body.classList.toggle('matmode',!!matKind);
   document.body.classList.toggle('matprod',matKind==='prod'||matKind==='arrange');
   document.body.classList.toggle('matadd',['prod','inner','outer','card','ready'].indexOf(matKind)>=0);
@@ -2744,9 +2798,10 @@ function matSetMode(kind){
   $('matMenu').hidden=matKind!=='menu';
   $('matHead').hidden=!matKind||matKind==='menu';
   $('matList').hidden=!matKind||matKind==='menu'||matKind==='prod'||matKind==='arrange';
-  const arr=(matKind==='arrange');
+  const arr=(matKind==='prod'||matKind==='arrange');
   if(arr!==arrangeMode){arrangeMode=arr;render()}
   matCamIds=null;
+  matCatsDraw();
 }
 function renderMatMenu(){
   $('matMenu').innerHTML='<h2 style="margin:10px 0 8px;font-size:1.15rem">Materials</h2>'+MAT_OPTS.map(function(o){return '<button type="button" class="pmb" data-mat="'+o[0]+'"><span>'+o[1]+'<small>'+o[2]+'</small></span><i>›</i></button>'}).join('');
