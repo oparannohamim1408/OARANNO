@@ -2974,6 +2974,10 @@ function mailHref(em,subject){return 'mailto:'+String(em||'')+(subject?'?subject
 async function notifyUid(uid,title,text,kind){
   try{await setDoc(doc(db,'notifications',newId()),{forStaff:false,toUid:uid,title:title,text:text,orderId:'',kind:kind||'',createdAt:Date.now(),readBy:[]})}catch(e){}
 }
+// Customer picture, or the first letter of the name when there is none.
+function cvAv(photo,name,big){
+  return '<span class="cvav'+(big?' big':'')+'">'+(photo?'<img src="'+esc(photo)+'" alt="">':esc(String(name||'?').trim().charAt(0).toUpperCase()||'?'))+'</span>';
+}
 async function openCustView(o){
   if(!canAdd())return;
   cvMode='detail';$('cvSearch').hidden=true;$('cvList').hidden=true;$('cvBody').hidden=false;
@@ -2982,7 +2986,7 @@ async function openCustView(o){
   const name=(c&&c.name)||o.customerName||'Customer',phone=(c&&c.phone)||o.customerPhone||'',email=(c&&c.email)||o.customerEmail||'',addr=(c&&c.address)||'';
   cvName=name;
   const mine=ordersAll.filter(function(x){return x.uid===o.uid}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
-  $('cvBody').innerHTML='<div class="ocard"><div class="ol" style="font-size:1.1rem"><b>'+esc(name)+'</b></div>'
+  $('cvBody').innerHTML='<div class="ocard"><div class="cvhead">'+cvAv(c&&c.photo,name,true)+'<div class="ol" style="font-size:1.1rem"><b>'+esc(name)+'</b></div></div>'
     +'<div class="ol">WhatsApp: '+esc(phone||'-')+'</div><div class="ol">Email: '+esc(email||'-')+'</div>'
     +'<div class="ol"><small>'+esc(addr||'No address saved')+'</small></div></div>'
     +(phone?'<a class="pmb" href="'+esc(waHref(phone,'Hello, this is OPARANNO.'))+'" target="_blank" rel="noopener noreferrer"><span>WhatsApp<small>'+esc(phone)+'</small></span><i>›</i></a>':'')
@@ -3005,7 +3009,7 @@ function cvFromOrders(){
 function cvMerge(fromDb){
   const m=cvFromOrders();
   Object.keys(fromDb||{}).forEach(function(k){
-    const d=fromDb[k];m[k]={uid:k,name:d.name||(m[k]&&m[k].name)||'',phone:d.phone||(m[k]&&m[k].phone)||'',email:d.email||(m[k]&&m[k].email)||''};
+    const d=fromDb[k];m[k]={uid:k,name:d.name||(m[k]&&m[k].name)||'',phone:d.phone||(m[k]&&m[k].phone)||'',email:d.email||(m[k]&&m[k].email)||'',photo:d.photo||''};
   });
   cvCust=Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return String(a.name||a.email).toLowerCase()<String(b.name||b.email).toLowerCase()?-1:1});
 }
@@ -3017,7 +3021,7 @@ function renderCvList(){
     return String(c.email).toLowerCase().indexOf(q)>=0||String(c.name).toLowerCase().indexOf(q)>=0||id.indexOf(q)>=0||(dq.length>=2&&String(c.phone).replace(/\D/g,'').indexOf(dq)>=0);
   });
   $('cvList').innerHTML='<p class="hint" style="margin:0 0 8px">'+list.length+' customer'+(list.length===1?'':'s')+'</p>'+(list.map(function(c){
-    return '<button type="button" class="cvrow" data-cvu="'+esc(c.uid)+'"><span class="cid">ID #'+esc(c.uid.slice(-5).toUpperCase())+'</span><b>'+esc(c.name||'Customer')+'</b><small>'+esc(c.phone||'-')+' · '+esc(c.email||'-')+'</small></button>';
+    return '<button type="button" class="cvrow" data-cvu="'+esc(c.uid)+'">'+cvAv(c.photo,c.name,false)+'<span class="cid">ID #'+esc(c.uid.slice(-5).toUpperCase())+'</span><b>'+esc(c.name||'Customer')+'</b><small>'+esc(c.phone||'-')+' · '+esc(c.email||'-')+'</small></button>';
   }).join('')||'<p class="hint">No customer found.</p>');
 }
 async function openCustList(){
@@ -3122,10 +3126,17 @@ function infoText(id){
   const d=pagesData[id],v=(d&&d[LANG])||INFO_DEF[id][LANG]||INFO_DEF[id].en;
   return String(v).split('{site}').join(siteLink());
 }
-function infoHtml(id){
+function infoHtmlOne(id){
   let h=esc(infoText(id)).replace(/(https?:\/\/[^\s<]+)/g,function(u){return '<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'});
   if(id==='contact')h+='<div style="margin-top:14px"><a class="pmb" href="'+esc(waHref(WA_NUMBER,'Hello OPARANNO'))+'" target="_blank" rel="noopener noreferrer" style="color:#1A1A1A"><span>WhatsApp<small>'+esc(LANG==='bn'?'আমাদের সাথে চ্যাট করুন':'Chat with us')+'</small></span><i>›</i></a></div>';
   return h;
+}
+// "Policy" is one page that shows Delivery, Returns and Privacy one after another.
+var INFO_ME=['about','policy','contact'];
+INFO_TITLE.policy=['Policy','নীতিমালা'];
+function infoHtml(id){
+  if(id!=='policy')return infoHtmlOne(id);
+  return ['delivery','returns','privacy'].map(function(k){return '<h3 class="polh">'+esc(infoTitle(k))+'</h3><div class="polb">'+infoHtmlOne(k)+'</div>'}).join('');
 }
 function openInfo(id){
   infoCur=id;$('infoTitle').textContent=infoTitle(id);$('infoBody').innerHTML=infoHtml(id);
@@ -3137,29 +3148,27 @@ onSnapshot(collection(db,'pages'),function(snap){
   if(!$('infopage').hidden)openInfo(infoCur);
 },function(){});
 // Footer panel: Support / Policy / About Us on the left, social links on the right.
-var IG_URL='https://www.instagram.com/oparanno',FB_URL='https://www.facebook.com/oparanno',footPol=false;
+var IG_URL='https://www.instagram.com/oparanno',FB_URL='https://www.facebook.com/oparanno';
 function renderInfoLinks(){
-  var bn=LANG==='bn',pol=['delivery','returns','privacy'].filter(function(id){return INFO_IDS.indexOf(id)>=0});
+  var bn=LANG==='bn';
   var ig='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="4.5"/><circle cx="12" cy="12" r="3.4"/><circle cx="16.6" cy="7.4" r=".6" fill="#fff"/></svg>';
   var fb='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="#fff"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21z"/></svg>';
   $('infoLinks').innerHTML='<div class="fpanel" data-notr><div class="fleft">'
     +(INFO_IDS.indexOf('contact')>=0?'<button type="button" data-info="contact">'+(bn?'সহায়তা':'Support')+'</button>':'')
-    +'<button type="button" data-fpol="1" aria-expanded="'+footPol+'">'+(bn?'নীতিমালা':'Policy')+'</button>'
-    +(footPol?'<div class="fsub">'+pol.map(function(id){return '<button type="button" data-info="'+id+'">'+esc(infoTitle(id))+'</button>'}).join('')+'</div>':'')
+    +'<button type="button" data-info="policy">'+(bn?'নীতিমালা':'Policy')+'</button>'
     +(INFO_IDS.indexOf('about')>=0?'<button type="button" data-info="about">'+(bn?'আমাদের সম্পর্কে':'About Us')+'</button>':'')
     +'</div><div class="fright"><div class="ffollow">Follow US</div><div class="ficons">'
     +'<a class="fig" href="'+IG_URL+'" target="_blank" rel="noopener noreferrer" aria-label="Instagram">'+ig+'</a>'
     +'<a class="ffb" href="'+FB_URL+'" target="_blank" rel="noopener noreferrer" aria-label="Facebook">'+fb+'</a></div></div></div>'
     ;
 }
-$('infoLinks').addEventListener('click',function(e){if(e.target.closest('[data-fpol]')){footPol=!footPol;renderInfoLinks()}});
 $('infoLinks').addEventListener('click',function(e){
   const b=e.target.closest('[data-info]');if(b){openInfo(b.getAttribute('data-info'));return}
   const l=e.target.closest('[data-lang]');if(l)setLang(l.getAttribute('data-lang'));
 });
 function meExtras(){
   const b=function(a){return '<button type="button" class="pmb" data-info="'+a+'"><span>'+esc(INFO_TITLE[a][0])+'</span><i>›</i></button>'};
-  let h='<h3 style="margin:18px 0 6px;font-size:1rem">About & policies</h3>'+INFO_IDS.map(b).join('');
+  let h='<h3 style="margin:18px 0 6px;font-size:1rem">About & policies</h3>'+INFO_ME.map(b).join('');
   h+='<h3 style="margin:18px 0 6px;font-size:1rem">Language</h3><div class="langrow" data-notr><button type="button" data-lang="en" class="'+(LANG==='en'?'on':'')+'">English</button><button type="button" data-lang="bn" class="'+(LANG==='bn'?'on':'')+'">বাংলা</button></div>';
   if(role==='owner')h+='<button type="button" class="pmb" data-me="report"><span>Report<small>Sales, profit, dues, top products</small></span><i>›</i></button>';
   if(role==='owner')h+='<button type="button" class="pmb" data-me="infoedit"><span>Edit info pages<small>Owner only</small></span><i>›</i></button>';
