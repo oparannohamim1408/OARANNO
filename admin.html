@@ -861,7 +861,7 @@ function shrink(file,cb){
 /* ---------- Rows ---------- */
 var expanded = {};
 var curCat = '';
-var CATS = {flower:'Flower Bouquet',perfume:'Fragrance',cosmetics:'Cosmetics',customize:'Personalised',gadgets:'Gadgets',clothes:'Clothes',victoria:"Victoria",edibles:'Edible'};
+var CATS = {flower:'Flower Bouquet',perfume:'Fragrance',cosmetics:'Cosmetics',customize:'Personalised',gadgets:'Gadgets',clothes:'Clothes',Royals:"Royals",edibles:'Edible'};
 var CAT_LABELS = Object.assign({gift:'Gift',trending:'Trending'}, CATS);
 function inCat(p,c){return c==='trending'?!!p.trending:(c==='none'?!p.category:p.category===c)}
 function ordKey(){return curCat==='trending'?'trendOrder':'sortOrder'}
