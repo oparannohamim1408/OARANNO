@@ -25,6 +25,8 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="OPARANNO" name="apple-mobile-web-app-title"/>
+<link rel="canonical" href="https://oparannohamim1408.github.io/OARANNO/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://oparannohamim1408.github.io/OARANNO/#org","name":"OPARANNO","url":"https://oparannohamim1408.github.io/OARANNO/","logo":"https://oparannohamim1408.github.io/OARANNO/icon-512.png","sameAs":["https://www.instagram.com/oparanno"]},{"@type":"WebSite","@id":"https://oparannohamim1408.github.io/OARANNO/#site","url":"https://oparannohamim1408.github.io/OARANNO/","name":"OPARANNO","publisher":{"@id":"https://oparannohamim1408.github.io/OARANNO/#org"},"inLanguage":"en"}]}</script>
 <link rel="stylesheet" href="index.css">
 </head>
 <body>
@@ -2669,6 +2671,15 @@ function dateToday() {
 /* Keeps the page content one gap above the bottom menu, whatever its height. */
 function syncNavH(){var n=document.getElementById('bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
+// A product link (…/?p=<id>), for example from Google, opens that product straight away.
+(function(){
+  var id=new URLSearchParams(location.search).get('p');if(!id)return;
+  var tries=0,t=setInterval(function(){
+    if(prods.some(function(x){return x.id===id})){clearInterval(t);openPDetail(id)}
+    else if(++tries>60)clearInterval(t);
+  },500);
+})();
+
 </script>
 </body>
 </html>
