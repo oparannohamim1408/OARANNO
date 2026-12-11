@@ -600,3 +600,9 @@ main{padding-bottom:calc(var(--navh,72px) + var(--fgap))}
 .cvrow .cvav{float:left;margin-right:10px}
 .cvrow::after{content:"";display:block;clear:both}
 .cvhead{display:flex;align-items:center;gap:12px}
+
+.pdask{display:flex;gap:10px;margin:12px 0}
+.pdask>*{flex:1}
+.pdbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:#C20019;color:#fff;border:1px solid #C20019;font-weight:700;font-size:1rem;text-decoration:none;box-sizing:border-box}
+.pdbtn.ghost{background:transparent;color:#C20019}
+.pdbtn svg{width:20px;height:20px}

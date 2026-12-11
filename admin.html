@@ -151,6 +151,26 @@
     <div id="rows" class="list"></div>
   </div>
 
+  <div class="npanel" id="shEd" hidden role="dialog" aria-label="Shop settings">
+    <div class="nhead"><button type="button" class="bic" id="shBack" aria-label="Back">&larr;</button><span class="ntitle">Shop settings</span></div>
+    <div class="nbody">
+      <h4 style="margin:0 0 6px">Payment</h4>
+      <label for="shBk">bKash number</label><input id="shBk" inputmode="tel" autocomplete="off">
+      <label for="shBank">Bank details</label><textarea id="shBank" style="min-height:90px" placeholder="Bank name, branch, account name, account number"></textarea>
+      <p class="hint">If the bank details are empty, customers will not see the bank option.</p>
+      <div class="nact"><button type="button" id="shPaySave">Save payment</button></div>
+      <h4 style="margin:22px 0 6px">Promo codes</h4>
+      <label for="shCode">Code</label><input id="shCode" autocapitalize="characters" autocomplete="off">
+      <label for="shType">Discount</label><select id="shType" style="width:100%"><option value="percent">Percent (%)</option><option value="amount">Fixed amount</option></select>
+      <label for="shVal">Value</label><input id="shVal" type="number" min="0" step="any" inputmode="decimal">
+      <label for="shMin">Minimum order (optional)</label><input id="shMin" type="number" min="0" step="any" inputmode="decimal">
+      <label for="shExp">Last day (optional)</label><input id="shExp" type="date">
+      <div class="nact"><button type="button" id="shPromoAdd">Add promo code</button></div>
+      <div class="msg" id="shMsg" role="status"></div>
+      <div id="shList"></div>
+    </div>
+  </div>
+
   <div class="npanel" id="slEd" hidden role="dialog" aria-label="Slider">
     <div class="nhead"><button type="button" class="bic" id="slBack" aria-label="Back">&larr;</button><span class="ntitle">Slider</span></div>
     <div class="nbody">
@@ -841,7 +861,7 @@ function shrink(file,cb){
 /* ---------- Rows ---------- */
 var expanded = {};
 var curCat = '';
-var CATS = {flower:'Flower Bouquet',customize:'Customize',perfume:'Fragrance',cosmetics:'Cosmetics',edibles:'Edible',gadgets:'Gadgets'};
+var CATS = {flower:'Flower Bouquet',perfume:'Fragrance',cosmetics:'Cosmetics',customize:'Personalised',gadgets:'Gadgets',clothes:'Clothes',victoria:"Victoria's Secret",edibles:'Edible'};
 var CAT_LABELS = Object.assign({gift:'Gift',trending:'Trending'}, CATS);
 function inCat(p,c){return c==='trending'?!!p.trending:(c==='none'?!p.category:p.category===c)}
 function ordKey(){return curCat==='trending'?'trendOrder':'sortOrder'}
@@ -2185,6 +2205,21 @@ $('oToOrders').addEventListener('click',function(){closeOrder();closeMyGift();op
 function openMyOrders(){if(!user||canAdd())return;$('myorders').hidden=false;syncOverflow();renderMyOrders()}
 function closeMyOrders(){$('myorders').hidden=true;syncOverflow()}
 $('moBack').addEventListener('click',closeMyOrders);
+function payName(o){var m=o.payMethod||(oType(o)==='gift'?'bkash':'cod');return m==='bkash'?'bKash':m==='bank'?'Bank transfer':'Cash on delivery'}
+function payNote(o){
+  var due=dueOf(o);
+  if(due<=0)return '<div class="ol">Fully paid</div>';
+  if((o.payMethod||'cod')==='cod')return '<div class="ol">Cash on delivery: pay <b>'+esc(money(due))+'</b> when you receive it.</div>';
+  return '<div class="ol">Paid by '+esc(payName(o))+' · we are checking your payment. Due: <b>'+esc(money(due))+'</b></div>';
+}
+function orderExtras(o){
+  return (o.forWhom?'<div class="ol">For: <b>'+esc(o.forWhom)+'</b></div>':'')+(o.promoCode?'<div class="ol">Promo: <b>'+esc(o.promoCode)+'</b> (−'+esc(money(Number(o.promoOff)||0))+')</div>':'');
+}
+function payLine(o){
+  var m=o.payMethod||(oType(o)==='gift'?'bkash':'cod');
+  if(m==='cod')return '<div class="ol">Payment: <b>Cash on delivery</b></div>';
+  return '<div class="ol">Payment chosen: '+(o.payType==='half'?'Half':'Full')+' · '+esc(money(Number(o.payAmount)||0))+' by '+esc(payName(o))+' · '+(m==='bank'?'Reference':'Transaction ID')+': <b>'+esc(o.txnId)+'</b></div>';
+}
 function renderMyOrders(){
   if(!myOrders.length){$('moList').innerHTML='<p class="hint">No orders yet.</p>';return}
   $('moList').innerHTML=myOrders.map(function(o){
@@ -2200,10 +2235,10 @@ function renderMyOrders(){
     h+='<div class="ol" style="font-size:1.02rem">Total: <b>'+esc(money(grand(o)))+'</b></div>';
     if(st==='cancelled'){}
     else if(gift){
-      h+=(st==='placed')?'<div class="ol"><small>We are checking your payment ('+esc(money(Number(o.payAmount)||0))+' sent by bKash).</small></div>'
+      h+=(st==='placed')?'<div class="ol"><small>We are checking your payment ('+esc(money(Number(o.payAmount)||0))+" sent by " + esc(payName(o)) + ").</small></div>"
         :'<div class="ol">Paid: <b>'+esc(money(paid))+'</b>'+(dueOf(o)>0?' · Due: <b>'+esc(money(dueOf(o)))+'</b>':' · Fully paid')+'</div>';
     }else{
-      h+=dueOf(o)>0?'<div class="ol">Cash on delivery: pay <b>'+esc(money(dueOf(o)))+'</b> when you receive it.</div>':'<div class="ol">Fully paid</div>';
+      h += payNote(o);
     }
     return h+'</div>';
   }).join('');
@@ -2247,7 +2282,7 @@ function soCard(o){
   h+='<hr>'+orderItemsHtml(o)+'<hr>'
     +'<div class="ol">Items: '+esc(money(Number(o.itemsTotal)||0))+(gift?((Number(o.curationCharge)||0)>0?' · Curation: '+esc(money(o.curationCharge)):'')+' · Delivery: '+esc(money(Number(o.deliveryCharge)||0)):'')+((Number(o.extraCharge)||0)>0?' · Extra: '+esc(money(o.extraCharge))+(o.extraNote?' <small>('+esc(o.extraNote)+')</small>':''):'')+'</div>'
     +'<div class="ol" style="font-size:1.02rem">Total: <b>'+esc(money(grand(o)))+'</b> · '+(gift?'Paid':'Collected')+': <b>'+esc(money(Number(o.paidAmount)||0))+'</b> · Due: <b>'+esc(money(dueOf(o)))+'</b></div>'
-    +(gift?'<div class="ol">Payment chosen: '+(o.payType==='half'?'Half':'Full')+' · '+esc(money(Number(o.payAmount)||0))+' by bKash · Transaction ID: <b>'+esc(o.txnId)+'</b></div>':'<div class="ol">Payment: <b>Cash on delivery</b></div>');
+    +payLine(o)+orderExtras(o);
   if(!final)h+='<div class="oex"><input class="oxa" type="number" min="0" step="any" inputmode="decimal" placeholder="Extra charge"><input class="oxn" placeholder="Note (optional)"><button type="button" data-oa="extra">Add extra charge</button></div>';
   h+='<textarea class="osn" placeholder="Staff note (only you can see)">'+esc(o.staffNote||'')+'</textarea>'
     +'<select class="ost" aria-label="Status">'+opts+'</select>'
@@ -2449,6 +2484,54 @@ $('nfAll').addEventListener('click',async function(){
   for(const n of list){try{await updateDoc(doc(db,'notifications',n.id),{readBy:arrayUnion(user.uid)})}catch(err){}}
 });
 
+/* ---------- Shop settings (owner only): payment details and promo codes ---------- */
+function shMsg(t,ok){const m=$('shMsg');m.textContent=t||'';m.className='msg'+(ok?' ok':'')}
+function shErr(e){return (e&&e.code)==='permission-denied'?'Not allowed yet. Publish the new Firestore rules (promoCodes and settings).':((e&&e.message)||'Something went wrong.')}
+async function openShop(){
+  if(role!=='owner')return;
+  $('shEd').hidden=false;syncOverflow();shMsg('');
+  try{const s=await getDoc(doc(db,'settings','payment'));const d=s.exists()?s.data():{};$('shBk').value=d.bkash||'';$('shBank').value=d.bank||''}catch(e){}
+  shLoad();
+}
+async function shLoad(){
+  try{
+    const q=await getDocs(collection(db,'promoCodes')),l=[];
+    q.forEach(function(d){l.push(Object.assign({code:d.id},d.data()))});
+    l.sort(function(a,b){return a.code<b.code?-1:1});
+    $('shList').innerHTML=l.map(function(c){
+      const off=c.type==='amount'?money(Number(c.value)||0):(Number(c.value)||0)+'%';
+      return '<div class="rgrow"><div class="rgname"><b>'+esc(c.code)+'</b><small>'+esc(off)+' off'+(c.min?' · min '+esc(money(c.min)):'')+(c.expires?' · until '+esc(new Date(c.expires).toLocaleDateString()):'')+(c.active===false?' · stopped':'')+'</small></div>'
+        +'<button type="button" class="ghost" data-sh="toggle" data-code="'+esc(c.code)+'">'+(c.active===false?'Start':'Stop')+'</button>'
+        +'<button type="button" class="ghost" data-sh="del" data-code="'+esc(c.code)+'" aria-label="Delete">✕</button></div>';
+    }).join('')||'<p class="hint">No promo codes yet.</p>';
+  }catch(e){$('shList').innerHTML='<p class="hint">'+esc(shErr(e))+'</p>'}
+}
+$('shBack').addEventListener('click',function(){$('shEd').hidden=true;syncOverflow()});
+$('shPaySave').addEventListener('click',async function(){
+  try{
+    await setDoc(doc(db,'settings','payment'),{bkash:$('shBk').value.trim(),bank:$('shBank').value.trim(),updatedAt:Date.now()});
+    shMsg('Payment details saved.',true);
+  }catch(e){shMsg(shErr(e))}
+});
+$('shPromoAdd').addEventListener('click',async function(){
+  const code=$('shCode').value.trim().toUpperCase(),val=Number($('shVal').value),type=$('shType').value;
+  if(!/^[A-Z0-9]{3,20}$/.test(code)){shMsg('Code: 3 to 20 letters or numbers.');return}
+  if(!(val>0)||(type==='percent'&&val>100)){shMsg(type==='percent'?'Percent must be between 1 and 100.':'Enter the discount amount.');return}
+  const exp=$('shExp').value?new Date($('shExp').value+'T23:59:59').getTime():0;
+  try{
+    await setDoc(doc(db,'promoCodes',code),{type:type,value:val,min:Number($('shMin').value)||0,expires:exp,active:true,createdAt:Date.now()});
+    $('shCode').value='';$('shVal').value='';$('shMin').value='';$('shExp').value='';shMsg('Promo code added.',true);shLoad();
+  }catch(e){shMsg(shErr(e))}
+});
+$('shList').addEventListener('click',async function(e){
+  const b=e.target.closest('button[data-sh]');if(!b)return;
+  const code=b.getAttribute('data-code');
+  try{
+    if(b.getAttribute('data-sh')==='del')await deleteDoc(doc(db,'promoCodes',code));
+    else await setDoc(doc(db,'promoCodes',code),{active:b.textContent==='Start'},{merge:true});
+    shLoad();
+  }catch(err){shMsg(shErr(err))}
+});
 /* ---------- Home slider editor (owner only) ---------- */
 // Pictures are stored in Firestore: one small document per picture (sliderPics/{id}) plus the list in settings/slider.
 const SL_MAX=8,SL_W=1400,SL_H=532,SL_BYTES=150*1024;
@@ -2656,7 +2739,7 @@ function invHtml(o){
     +'<div class="big"><span>Total</span><span>'+esc(money(grand(o)))+'</span></div>'
     +'<div><span>Paid</span><span>'+esc(money(Number(o.paidAmount)||0))+'</span></div>'
     +'<div><b>Due</b><b>'+esc(money(dueOf(o)))+'</b></div></div>'
-    +'<div class="invsec"><small>Payment: '+(gift?'bKash'+(o.txnId?' · '+esc(o.txnId):''):'Cash on delivery')+'</small></div>'
+    +'<div class="invsec"><small>Payment: '+(payName(o)+(o.txnId?' · '+esc(o.txnId):''))+'</small></div>'
     +'<div class="invfoot">Thank you for shopping with OPARANNO</div></div>';
 }
 function slipHtml(o){
@@ -2705,7 +2788,7 @@ function renderMe(){
   const b=function(a,t,sub){return '<button type="button" class="pmb" data-me="'+a+'"><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span><i>›</i></button>'};
   let h='';
   if(staffish){
-    h+=b('customers','Customer','All customers, search, gift draft')+(role==='owner'?b('slider','Slider','Home page pictures')+b('team','Team','Staff emails'):'')+b('notes','Note','Your private notes')+b('signout','Sign out','');
+    h+=b('customers','Customer','All customers, search, gift draft')+(role==='owner'?b('shop','Shop settings','Payment and promo codes')+b('slider','Slider','Home page pictures')+b('team','Team','Staff emails'):'')+b('notes','Note','Your private notes')+b('signout','Sign out','');
   }else if(user){
     h+='<div class="ocard"><div class="ol"><b>'+esc((cust&&cust.name)||user.displayName||'My account')+'</b></div>'+(cust?'<div class="ol">'+esc(cust.phone)+'</div><div class="ol"><small>'+esc(cust.address)+'</small></div>':'<div class="ol"><small>Finish your account to place orders.</small></div>')+'</div>'
       +b('account','My account','Name, phone, address')+b('wa','WhatsApp','Chat with us')+b('signout','Sign out','');
@@ -2721,7 +2804,7 @@ $('mepanel').addEventListener('click',function(e){
   const lg=e.target.closest('[data-lang]');if(lg){setLang(lg.getAttribute('data-lang'));return}
   const b=e.target.closest('[data-me]');if(!b)return;
   const a=b.getAttribute('data-me');closeMe();
-  if(a==='pm')openPM();else if(a==='customers')openCustList();else if(a==='slider')openSlider();else if(a==='team')openTeam();else if(a==='notes')openNotes();
+  if(a==='pm')openPM();else if(a==='customers')openCustList();else if(a==='shop')openShop();else if(a==='slider')openSlider();else if(a==='team')openTeam();else if(a==='notes')openNotes();
   else if(a==='account')openAcct('edit');else if(a==='wa')window.open($('waHeader').href,'_blank','noopener');
   else if(a==='login')startLogin();else if(a==='signout')signOut(auth);else if(a==='infoedit')openInfoEdit();else if(a==='report')openReport();
 });
@@ -3079,9 +3162,9 @@ function orderMsg(o,id){
   if(gift){
     L.push('Receiver: '+o.receiverName+' '+o.receiverPhone,'Address: '+o.address,'Needed: '+fmtDay(o.dateFrom)+' to '+fmtDay(o.dateTo),'Occasion: '+o.occasion);
     if(o.giftStyle==='surprise')L.push('SURPRISE gift');
-    L.push('Payment: bKash '+money(Number(o.payAmount)||0)+' ('+(o.payType==='half'?'half':'full')+'), Transaction ID '+o.txnId);
+    L.push('Payment: '+payName(o)+' '+money(Number(o.payAmount)||0)+' ('+(o.payType==='half'?'half':'full')+'), Reference '+o.txnId);
   }else{
-    L.push('Deliver to: '+o.receiverName+' '+o.receiverPhone,'Address: '+o.address,'Payment: Cash on delivery');
+    L.push('Deliver to: '+o.receiverName+' '+o.receiverPhone,'Address: '+o.address,'Payment: '+payName(o));
   }
   return L.join('\n');
 }
