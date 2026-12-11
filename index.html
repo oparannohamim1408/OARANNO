@@ -540,7 +540,7 @@ function pubCard(p) {
   var id = esc(p.id), out = p.stock === "out", badges = "";
   p.label === "new" && (badges += '<span class="bdg bdg-new">New</span>'), p.label === "offer" && (badges += '<span class="bdg bdg-offer">Offer</span>'), p.stock === "in" && (badges += '<span class="bdg bdg-in">In stock</span>'), out && (badges += '<span class="bdg bdg-out">Out of stock</span>');
   var img = p.photo ? '<button class="pimgbtn" data-a="zoom" data-id="' + id + '" aria-label="View picture of ' + esc(p.name) + '"><img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '"></button>' : '<div class="pimgph">' + pubIcon() + "</div>";
-  return '<div class="pc2' + (out ? " out" : "") + '" data-pid="' + id + '"><div class="pimg">' + img + (badges ? '<div class="bdgs">' + badges + "</div>" : "") + '</div><div class="pinfo"><div class="pname">' + esc(p.name) + '</div><div class="prc"><span class="pprice">' + priceHtml(p) + "</span>" + (p.note ? '<span class="chip">' + esc(p.note) + "</span>" : "") + "</div></div>";
+  return '<div class="pc2' + (out ? " out" : "") + '" data-pid="' + id + '"><div class="pimg">' + img + (badges ? '<div class="bdgs">' + badges + "</div>" : "") + '</div><div class="pinfo"><div class="pname">' + esc(p.name) + '</div><div class="prc"><span class="pprice">' + priceHtml(p) + "</span>" + (p.note ? '<span class="chip">' + esc(p.note) + "</span>" : "") + "</div></div></div>";
 }
 function rowHtml(p) {
   return pubCard(p);
