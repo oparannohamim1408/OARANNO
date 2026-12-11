@@ -2673,7 +2673,7 @@ function syncNavH(){var n=document.getElementById('bnav');if(n)document.document
 syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
 // A product link (…/?p=<id>), for example from Google, opens that product straight away.
 (function(){
-  var id=new URLSearchParams(location.search).get('p');if(!id)return;
+  var id=window.OPR_PRODUCT||new URLSearchParams(location.search).get('p');if(!id)return;
   var tries=0,t=setInterval(function(){
     if(prods.some(function(x){return x.id===id})){clearInterval(t);openPDetail(id)}
     else if(++tries>60)clearInterval(t);

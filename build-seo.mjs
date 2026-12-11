@@ -1,4 +1,4 @@
-// Builds one static page per product (p/<name>-<id>.html) and sitemap.xml, so Google can find every product.
+// Builds one page per product (p/<name>-<id>.html) and sitemap.xml, so Google can find every product.
 // It reads the public product list from Firestore. No packages needed (Node 18 or newer).
 //
 // Run by the GitHub Action in .github/workflows/seo.yml. To try it on your own computer:  node build-seo.mjs
@@ -66,9 +66,14 @@ async function savePicture(p, file) {
   return `${BASE}p/img/${file}.${ext}`;
 }
 
-function pageHtml(p, file, image) {
+// Each product page is a copy of the shop itself (index.html) with this product's title, description, picture and price
+// in the page head. So Google shows the product, and a visitor who clicks it lands in the real shop, on that product.
+function swap(html, pattern, replacement, label) {
+  if (!pattern.test(html)) throw new Error(`index.html has changed: could not find ${label}. Update build-seo.mjs.`);
+  return html.replace(pattern, () => replacement);
+}
+function pageHtml(template, p, file, image) {
   const url = `${BASE}p/${file}.html`;
-  const shop = `${BASE}?p=${encodeURIComponent(p.id)}`;
   const pr = price(p);
   const inStock = p.stock !== 'out';
   const title = `${p.name}${p.note ? ' ' + p.note : ''} – ${money(pr)} | ${SHOP}`;
@@ -91,59 +96,32 @@ function pageHtml(p, file, image) {
       seller: { '@type': 'Organization', name: SHOP }
     }
   };
-  const paras = String(p.description || '').split(/\n+/).map((x) => x.trim()).filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('\n');
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(url)}">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#C20019">
-<meta property="og:type" content="product">
-<meta property="og:site_name" content="${SHOP}">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${esc(url)}">
-${image ? `<meta property="og:image" content="${esc(image)}">\n` : ''}<meta property="product:price:amount" content="${pr}">
-<meta property="product:price:currency" content="BDT">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="${BASE}icon-192.png" sizes="192x192" type="image/png">
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
-<style>
-body{margin:0;font-family:Roboto,Arial,sans-serif;color:#222;background:#fff;line-height:1.5}
-header{background:#C20019;padding:14px 16px}
-header a{color:#fff;text-decoration:none;font:700 1.4rem Georgia,serif;letter-spacing:.04em}
-main{max-width:640px;margin:0 auto;padding:16px}
-img{display:block;width:100%;height:auto;border-radius:14px;background:#f4eeee}
-h1{font-size:1.4rem;margin:14px 0 4px}
-.price{font-size:1.5rem;font-weight:700;color:#C20019;margin:0 0 4px}
-.note{color:#777;margin:0 0 12px}
-.btn{display:block;text-align:center;background:#C20019;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:14px;margin:18px 0 10px}
-.more{text-align:center}
-.more a{color:#C20019}
-</style>
-</head>
-<body>
-<header><a href="${BASE}">${SHOP}</a></header>
-<main>
-${image ? `<img src="${esc(image)}" alt="${esc(p.name)}" width="640" height="640">\n` : ''}<h1>${esc(p.name)}</h1>
-<p class="price">${money(pr)}</p>
-<p class="note">${p.note ? esc(p.note) + ' · ' : ''}${inStock ? 'In stock' : 'Out of stock'}</p>
-${paras}
-<a class="btn" href="${esc(shop)}">${inStock ? 'Order on ' + SHOP : 'See it on ' + SHOP}</a>
-<p class="more"><a href="${BASE}">See all gifts and products</a></p>
-</main>
-</body>
-</html>
-`;
+  const meta = (attr, name, value) => `<meta content="${esc(value)}" ${attr}="${name}"/>`;
+  let h = template;
+  h = swap(h, /<head>/, `<head>\n<base href="${BASE}">`, '<head>');
+  h = swap(h, /<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`, '<title>');
+  h = swap(h, /<meta\s+content="[^"]*"\s+name="description"\s*\/?>/, meta('name', 'description', desc), 'description');
+  h = swap(h, /<meta\s+content="[^"]*"\s+property="og:type"\s*\/?>/, meta('property', 'og:type', 'product'), 'og:type');
+  h = swap(h, /<meta\s+content="[^"]*"\s+property="og:title"\s*\/?>/, meta('property', 'og:title', title), 'og:title');
+  h = swap(h, /<meta\s+content="[^"]*"\s+property="og:description"\s*\/?>/, meta('property', 'og:description', desc), 'og:description');
+  h = swap(h, /<meta\s+content="[^"]*"\s+property="og:url"\s*\/?>/, meta('property', 'og:url', url), 'og:url');
+  if (image) {
+    h = swap(h, /<meta\s+content="[^"]*"\s+property="og:image"\s*\/?>/, meta('property', 'og:image', image), 'og:image');
+    h = h.replace(/<meta\s+content="[^"]*"\s+property="og:image:(?:width|height)"\s*\/?>\s*/g, '');
+  }
+  h = swap(h, /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${esc(url)}">`, 'canonical link');
+  h = swap(h, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`, 'JSON-LD');
+  h = swap(h, /<\/head>/, `${meta('property', 'product:price:amount', String(pr))}\n${meta('property', 'product:price:currency', 'BDT')}\n<script>window.OPR_PRODUCT=${JSON.stringify(p.id).replace(/</g, '\\u003c')};</script>\n</head>`, '</head>');
+  const paras = String(p.description || '').split(/\n+/).map((x) => x.trim()).filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('');
+  const plain = `<noscript><div style="max-width:640px;margin:0 auto;padding:16px;font-family:Arial,sans-serif">${image ? `<img src="${esc(image)}" alt="${esc(p.name)}" style="width:100%;height:auto">` : ''}<h1>${esc(p.name)}</h1><p><b>${money(pr)}</b> · ${inStock ? 'In stock' : 'Out of stock'}</p>${paras}<p><a href="${BASE}">${SHOP}: gifts, perfumes and more</a></p></div></noscript>`;
+  h = swap(h, /<body[^>]*>/, (m) => m, '<body>');
+  return h.replace(/<body[^>]*>/, (m) => m + '\n' + plain);
 }
 
 // ---------- build ----------
 const all = await loadProducts();
 // Only products customers can see: not hidden from the normal shop, and not a size/colour variant of another product.
+const template = await readFile(process.env.TEMPLATE || 'index.html', 'utf8');
 const products = all.filter((p) => p.name && !p.hideNormal && !p.parent && Number(p.retail) > 0);
 await rm(path.join(OUT, 'p'), { recursive: true, force: true });
 await mkdir(path.join(OUT, 'p', 'img'), { recursive: true });
@@ -155,7 +133,7 @@ for (const p of products) {
   if (used.has(file)) file = `${slug(p.name)}-${p.id.toLowerCase()}`;
   used.add(file);
   const image = await savePicture(p, file);
-  await writeFile(path.join(OUT, 'p', `${file}.html`), pageHtml(p, file, image));
+  await writeFile(path.join(OUT, 'p', `${file}.html`), pageHtml(template, p, file, image));
   urls.push(`${BASE}p/${file}.html`);
 }
 
