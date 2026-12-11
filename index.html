@@ -514,7 +514,7 @@ function rebuild() {
   }), setStatus(loadErr ? "Problem: " + loadErr : ""), render();
 }
 var curCat = "";
-var CATS = {flower:'Flower Bouquet',perfume:'Fragrance',cosmetics:'Cosmetics',customize:'Personalised',gadgets:'Gadgets',clothes:'Clothes',victoria:"Victoria's Secret",edibles:'Edible'};
+var CATS = {flower:'Flower Bouquet',perfume:'Fragrance',cosmetics:'Cosmetics',customize:'Personalised',gadgets:'Gadgets',clothes:'Clothes',victoria:"Victoria",edibles:'Edible'};
 var CAT_LABELS = Object.assign({gift:'Gift',trending:'Trending'}, CATS);
 function inCat(p,c){return c==='trending'?!!p.trending:(c==='none'?!p.category:p.category===c)}
 function ordKey(){return curCat==='trending'?'trendOrder':'sortOrder'}
@@ -631,7 +631,7 @@ function render() {
   $("rows").innerHTML = html || '<div class="empty">' + (loadErr && !items.length ? "Could not load the price list: " + esc(loadErr) : items.length ? "No products match your search." : "No products yet.") + "</div>";
 }
 /* ---------- Home page: one sliding row per category ---------- */
-var HOME_ROWS = [["trending", "Trending"], ["ready", "Pre-curated Gift"], ["flower", "Flower Bouquet"], ["perfume", "Fragrance"], ["cosmetics", "Cosmetics"], ["customize", "Personalised"], ["gadgets", "Gadgets"], ["clothes", "Clothes"], ["victoria", "Victoria's Secret"]], HOME_MAX = 11;
+var HOME_ROWS = [["trending", "Trending"], ["ready", "Pre-curated Gift"], ["flower", "Flower Bouquet"], ["perfume", "Fragrance"], ["cosmetics", "Cosmetics"], ["edibles", "Edible"], ["customize", "Personalised"], ["gadgets", "Gadgets"], ["clothes", "Clothes"], ["victoria", "Victoria"]], HOME_MAX = 11;
 function rowItems(c) {
   var k = c === "trending" ? "trendOrder" : "sortOrder";
   return items.filter(function(p) { return inCat(p, c) && tagOk(p); }).sort(function(a, b) {
