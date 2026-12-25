@@ -100,6 +100,12 @@
       <button type="button" class="bic" id="bclear" aria-label="Clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </header>
+  <section id="dash" hidden aria-label="Dashboard">
+    <h2 class="dh">How’s going</h2><div class="dcharts" id="dCharts"></div>
+    <div class="dtabs" id="dTabs"></div><div id="dList"></div>
+    <button type="button" class="ghost" id="dProducts">Product list</button>
+    <dialog id="dSheet" aria-labelledby="dWho"><div class="dhead"><b id="dWho"></b><button type="button" id="dClose" aria-label="Close">✕</button></div><div id="dItem"></div><div class="dsts" id="dSts"></div><textarea id="dNote" placeholder="Note" aria-label="Note"></textarea><button type="button" id="dSave">Save note</button><p id="dMsg" role="status"></p></dialog>
+  </section>
   <div class="sess" id="sess" hidden><span id="sessmail"></span><button type="button" class="ghost" id="out2">Sign out</button></div>
   <div class="topbar">
     <div><h1>Oparanno Trading</h1>
@@ -1698,6 +1704,7 @@ function draftCount(){return draft.reduce(function(n,i){return n+(Number(i.qty)|
 function setBadge(id,n){const b=$(id);b.hidden=!n;b.textContent=n>99?'99+':String(n)}
 function menuSync(){
   const staffish=role==='owner'||role==='staff';
+  renderDash();
   const cu=!!user&&!staffish;
   if(role!=='owner'&&!$('team').hidden)closeTeam();
   trRole();
@@ -2251,7 +2258,7 @@ function startOrdersStaff(){
   unsubOrders=onSnapshot(collection(db,'orders'),function(snap){
     ordersAll=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
     newOrderCount=ordersAll.filter(function(o){return o.status==='placed'}).length;
-    menuSync();
+    menuSync();renderDash();
     if(!$('pm').hidden&&pmView==='orders')renderStaffOrders();
   },function(){ordersAll=[];newOrderCount=0});
 }
@@ -2778,6 +2785,7 @@ function startDirectOrder(it,qty,text,pic){
 /* ---------- Bottom bar, Me page, picture search ---------- */
 function closeMe(){$('mepanel').hidden=true;syncOverflow()}
 function goHome(){
+  dashOff=false;renderDash();
   [closeGift,closeMyGift,closeAcct,closeNotif,closeMyOrders,closePDetail,closePM,closeTeam,closeNotes,closeInvoice,closeMe].forEach(function(f){try{f()}catch(e){}});
   try{closeOrder();closePO()}catch(e){}
   matSetMode('');tagSel=[];camIds=null;$('q').value='';setCat('');fSync();
@@ -3437,6 +3445,62 @@ if(!joining)show('loading');
 
 
 /* Keeps the page content one gap above the bottom menu, whatever its height. */
+
+/* ---------- Home dashboard (staff and owner) ---------- */
+var dashOff,dTab,dCur;
+function renderDash(){
+  const on=(role==='owner'||role==='staff')&&!dashOff;
+  $('dash').hidden=!on;$('app').classList.toggle('dashon',on);
+  if(!on)return;
+  if(!dTab)dTab='new';
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d)}
+  const byDay=days.map(function(d){return ordersAll.filter(function(o){return o.status!=='cancelled'&&new Date(o.createdAt||0).toDateString()===d.toDateString()})});
+  $('dCharts').innerHTML=dChart('Order',byDay.map(function(l){return l.length}),String)+dChart('Sell',byDay.map(function(l){return l.reduce(function(n,o){return n+grand(o)},0)}),money);
+  $('dTabs').innerHTML=[['new','New'],['prep','Preparing'],['hold','Hold'],['col','Collection']].map(function(t){return '<button type="button" data-d="'+t[0]+'" aria-pressed="'+(t[0]===dTab)+'">'+t[1]+'</button>'}).join('');
+  const want={new:['placed'],prep:['crafting','ready'],hold:['issues'],col:['collection','processing']}[dTab];
+  const list=ordersAll.filter(function(o){return want.indexOf(o.status)>=0});
+  let out='';
+  if(dTab==='col'){
+    list.forEach(function(o){(o.items||[]).forEach(function(it,n){
+      out+='<button type="button" class="dcard" data-o="'+esc(o.id)+'" data-n="'+n+'"><span><b>'+esc(o.customerName||'Customer')+'</b><em>'+esc(fmtDate(o.createdAt))+'</em>'+(it.pstat?'<em>'+esc(it.pstat)+'</em>':'')+'</span>'+dItemHtml(it)+'</button>';
+    })});
+  }else{
+    out=list.map(function(o){const it=(o.items||[])[0]||{},more=(o.items||[]).length-1;
+      return '<tr><td>'+dPic('',o.customerName||'Customer')+esc(o.customerName||'Customer')+'</td><td>'+dPic(it.pic||draftLookup(it).photo,it.name)+esc(it.name||'–')+(more>0?' +'+more:'')+'</td><td>'+money(grand(o))+'</td><td><span class="ostat s-'+esc(normStatus(o))+'">'+esc(stageLabel(normStatus(o)))+'</span></td></tr>'}).join('');
+    if(out)out='<div class="dwrap"><table><thead><tr><th>Customer</th><th>Store</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+out+'</tbody></table></div>';
+  }
+  $('dList').innerHTML=out||'<p class="hint">No orders here.</p>';
+}
+function dPic(src,name){return src?'<img class="dav" src="'+esc(src)+'" alt="">':'<span class="dav">'+esc(String(name||'?').charAt(0).toUpperCase())+'</span>'}
+function dItemHtml(it){const p=it.pic||draftLookup(it).photo;
+  return '<span class="dr"><b>'+esc(it.name)+'</b><br>'+esc(it.text||'')+'<br>'+money(Number(it.price)||0)+' ×'+(Number(it.qty)||1)+'</span>'+(p?'<img src="'+esc(p)+'" alt="">':'')}
+function dChart(name,v,f){
+  const max=Math.max.apply(null,v.concat(1)),x=function(i){return 10+i*50},y=function(n){return 90-n/max*80};
+  let s='';for(let i=1;i<7;i++)s+='<line x1="'+x(i-1)+'" y1="'+y(v[i-1])+'" x2="'+x(i)+'" y2="'+y(v[i])+'" stroke="'+(v[i]>=v[i-1]?'#14a44d':'#e0453a')+'" stroke-width="3" stroke-linecap="round"/>';
+  return '<div class="dbox"><span>'+name+' today</span><b>'+esc(f(v[6]))+'</b><svg viewBox="0 0 320 100" role="img" aria-label="'+name+', last 7 days: '+v.join(', ')+'">'+s+'</svg><small>Last 7 days</small></div>';
+}
+function dOpen(){
+  const o=ordersAll.find(function(x){return x.id===dCur.id}),it=o&&(o.items||[])[dCur.n];if(!it)return;
+  $('dWho').textContent=o.customerName||'Customer';$('dItem').innerHTML='<div class="dcard">'+dItemHtml(it)+'</div>';
+  $('dSts').innerHTML=['Crafting','Making','NotFound','OnDesign','OnlineOrder','Purchased','Ready'].map(function(s){return '<button type="button" data-s="'+s+'" aria-pressed="'+(it.pstat===s)+'">'+s+'</button>'}).join('');
+}
+async function dPatch(patch){
+  const o=ordersAll.find(function(x){return x.id===dCur.id});if(!o)return;
+  const list=o.items.map(function(it,n){return n===dCur.n?Object.assign({},it,patch):it});
+  $('dMsg').textContent='Saving…';
+  try{await updateDoc(doc(db,'orders',o.id),{items:list,updatedAt:Date.now()});o.items=list;$('dMsg').textContent='Saved.';dOpen();renderDash()}
+  catch(err){$('dMsg').textContent='Could not save: '+niceErr(err)}
+}
+$('dTabs').addEventListener('click',function(e){const b=e.target.closest('[data-d]');if(b){dTab=b.dataset.d;renderDash()}});
+$('dList').addEventListener('click',function(e){const b=e.target.closest('[data-o]');if(!b)return;dCur={id:b.dataset.o,n:Number(b.dataset.n)};dOpen();const o=ordersAll.find(function(x){return x.id===dCur.id});$('dNote').value=o.items[dCur.n].pnote||'';$('dMsg').textContent='';$('dSheet').showModal()});
+$('dSts').addEventListener('click',function(e){const b=e.target.closest('[data-s]');if(b)dPatch({pstat:b.dataset.s})});
+$('dSave').addEventListener('click',function(){dPatch({pnote:$('dNote').value.trim()})});
+$('dClose').addEventListener('click',function(){$('dSheet').close()});
+function dashLeave(){if(!dashOff){dashOff=true;renderDash()}}
+$('dProducts').addEventListener('click',dashLeave);
+$('brand').addEventListener('click',function(e){if(e.target.closest('#matAdd,#camBtn,[data-fcat],[data-ftag]'))dashLeave()},true);
+['q','q2'].forEach(function(id){$(id).addEventListener('input',dashLeave)});
+$('bnav').addEventListener('click',function(e){if(e.target.closest('[data-bn="entry"]'))dashLeave()},true);
 function syncNavH(){var n=document.getElementById('bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
 </script>

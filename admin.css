@@ -606,3 +606,20 @@ main{padding-bottom:calc(var(--navh,72px) + var(--fgap))}
 .pdbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:#C20019;color:#fff;border:1px solid #C20019;font-weight:700;font-size:1rem;text-decoration:none;box-sizing:border-box}
 .pdbtn.ghost{background:transparent;color:#C20019}
 .pdbtn svg{width:20px;height:20px}
+
+/* ---------- Home dashboard ---------- */
+main.dashon>:not(#brand):not(#dash){display:none!important}
+#dash{padding:12px}#dash[hidden]{display:none}.dh{margin:0 0 10px;font-size:1.2rem}
+.dcharts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.dbox{border:1px solid var(--line);border-radius:14px;padding:12px}.dbox b{display:block;font-size:1.5rem}.dbox svg{width:100%;display:block}
+.dtabs,.dsts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.dtabs button,.dsts button{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.dtabs button[aria-pressed=true],.dsts button[aria-pressed=true]{background:#C20019;color:#fff}
+.dwrap{overflow-x:auto}.dwrap table{width:100%;min-width:480px;border-collapse:collapse}.dwrap th,.dwrap td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.dav{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #14a44d;object-fit:cover;margin-right:8px;vertical-align:middle}
+.dcard{display:flex;gap:10px;align-items:center;width:100%;margin-bottom:8px;padding:12px;text-align:left;background:#221f1d;color:#fff;border:1px solid #ffffff40;border-radius:18px;font-weight:400}
+.dcard>span{flex:1;min-width:0}.dcard em{display:block;font-style:normal;font-size:.8rem;opacity:.8;margin-top:6px}.dcard .dr{text-align:right}.dcard img{width:70px;height:70px;object-fit:cover;border-radius:12px}
+#dProducts{margin-top:14px;width:100%}
+#dSheet{width:100%;max-width:520px;max-height:90%;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:16px;background:var(--card);color:var(--text)}
+#dSheet::backdrop{background:#000a}.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#dNote{width:100%;box-sizing:border-box;height:100px;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;font:inherit}
