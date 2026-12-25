@@ -132,8 +132,20 @@
   </div>
 
   <div class="card" id="addcard" hidden>
-    <div class="fh">Buy Entry</div>
-    <form class="top" id="f" autocomplete="off">
+    <div class="etop"><button type="button" id="eBack" hidden>← Back</button><button type="button" class="enew" id="eNew">＋ New entry</button></div>
+    <div id="eCols"></div>
+    <dialog id="eSheet" aria-labelledby="eTitle"><div class="ehd"><b id="eTitle"></b><button type="button" id="eClose" aria-label="Close">✕</button></div>
+      <form id="eForm" autocomplete="off">
+        <p>What happened?</p><div class="eseg" id="eType"></div>
+        <p>Method</p><div class="eseg" id="eMeth"></div>
+        <p id="eDet"></p><input id="eWho" aria-label="Name"><input id="ePhone" type="tel" placeholder="Phone number (optional)" aria-label="Phone number">
+        <input id="eDate" type="date" required aria-label="Date">
+        <p>Products</p><div id="eItems"></div><datalist id="eList"></datalist>
+        <button type="button" id="eAdd">+ Add item</button>
+        <div class="ehd"><b id="eTot"></b><button type="submit" class="enew" id="eSave">Save</button></div>
+        <button type="button" id="eDel" hidden>Delete</button><p id="eMsg" role="status"></p>
+      </form></dialog>
+    <form class="top" id="f" autocomplete="off" hidden>
       <div style="grid-column:1/-1;position:relative"><label for="name">Product</label><input id="name" required placeholder="Type to search a product" autocomplete="off"><div id="suggestions" class="list" style="display:none;position:absolute;z-index:8;left:0;right:0;top:100%;max-height:240px;overflow:auto"></div><p class="hint" id="pickhint">Choose a product that is already added. New products are added in Materials, Product.</p></div>
       <div><label for="pqty">Quantity</label><input id="pqty" type="number" min="0.001" step="any" value="1" required inputmode="decimal"></div>
       <div><label for="punit">Unit</label><select id="punit" style="width:100%"><option value="pcs">pcs</option><option value="box">box</option></select></div>
@@ -702,7 +714,7 @@ $('pout').addEventListener('click',()=>signOut(auth));
 
 function stopData(){
   [unsubProducts,unsubCosts,unsubUsers,unsubPurchases,unsubNotes,unsubCraft,unsubStaffE].forEach((u)=>{if(u)try{u()}catch(e){}});
-  unsubProducts=unsubCosts=unsubUsers=unsubPurchases=unsubNotes=unsubCraft=unsubStaffE=null; closeNotes(); closePM(); purchases=[]; selectedExisting=null; detailProductId=null;
+  unsubProducts=unsubCosts=unsubUsers=unsubPurchases=unsubNotes=unsubCraft=unsubStaffE=null; closeNotes(); closePM(); purchases=[]; entries=[]; selectedExisting=null; detailProductId=null;
   $('detailcard').hidden=true;
   prods=[];costs={};costsReady=false;items=[];inline=null;startedFor=null;
 }
@@ -776,7 +788,9 @@ function route(){
 function startPurchases(){
   if(unsubPurchases)unsubPurchases();
   unsubPurchases=onSnapshot(collection(db,'marketPurchases'),(snap)=>{
-    purchases=snap.docs.map((d)=>Object.assign({},d.data(),{id:d.id}));
+    entries=snap.docs.map((d)=>Object.assign({},d.data(),{id:d.id}));
+    purchases=entries.filter((x)=>x.type!=='sell');
+    renderEntry();
     purchases.sort((a,b)=>(Number(b.purchaseDate)||0)-(Number(a.purchaseDate)||0));
     render(); if(detailProductId)renderDetail(detailProductId);
   },(err)=>{setStatus('Could not load purchase history: '+niceErr(err));});
@@ -903,6 +917,7 @@ function rowHtml(p,isSim,parentName){
   if(p.stock==='in')badges+='<span class="bdg bdg-in">In stock</span>';
   if(out)badges+='<span class="bdg bdg-out">Out of stock</span>';
   if(typeof p.stockQty==='number')badges+='<span class="bdg bdg-in">Stock '+p.stockQty+'</span>';
+  const sold=soldOf(p.id);if(sold)badges+='<span class="bdg bdg-in">Sold '+sold+' pc</span>';
   if(p.hideNormal)badges+='<span class="bdg bdg-out">Hidden</span>';
   if(p.hideGift)badges+='<span class="bdg bdg-out">Gift hidden</span>';
   var name=isSim?short(p.name,parentName):p.name;
@@ -1025,7 +1040,7 @@ async function saveProduct(id,p,w){
 var savedCur=ls('oparanno_cur');if(savedCur){cur=savedCur;$('cur').value=cur}
 $('cur').addEventListener('input',function(){cur=this.value||'';ls('oparanno_cur',cur);render()});
 
-function setAdd(open){$('addcard').hidden=!open;$('tg').textContent=open?'– Close':'+ Add';if(open){selectedExisting=null;toggleNewFields(true);$('pdate').value=dateToday();try{$('addcard').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}$('name').focus()}}
+function setAdd(open){$('addcard').hidden=!open;if(open)renderEntry();$('tg').textContent=open?'– Close':'+ Add';if(open){selectedExisting=null;toggleNewFields(true);$('pdate').value=dateToday();try{$('addcard').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}$('name').focus()}}
 $('tg').addEventListener('click',function(){if(canAdd())setAdd($('addcard').hidden)});
 function showNew(){}
 function dateToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -2785,6 +2800,7 @@ function startDirectOrder(it,qty,text,pic){
 /* ---------- Bottom bar, Me page, picture search ---------- */
 function closeMe(){$('mepanel').hidden=true;syncOverflow()}
 function goHome(){
+  $('addcard').hidden=true;
   dashOff=false;renderDash();
   [closeGift,closeMyGift,closeAcct,closeNotif,closeMyOrders,closePDetail,closePM,closeTeam,closeNotes,closeInvoice,closeMe].forEach(function(f){try{f()}catch(e){}});
   try{closeOrder();closePO()}catch(e){}
@@ -2918,6 +2934,7 @@ function renderMatMenu(){
 }
 function openMaterials(){
   if(!canAdd())return;
+  dashLeave();$('addcard').hidden=true;
   $('q').value='';camIds=null;
   matSetMode('menu');renderMatMenu();window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -3487,7 +3504,7 @@ function dItemHtml(it){const p=it.pic||draftLookup(it).photo;
 function dChart(name,v,f){
   const max=Math.max.apply(null,v.concat(1)),x=function(i){return 10+i*50},y=function(n){return 90-n/max*80};
   let s='';for(let i=1;i<7;i++)s+='<line x1="'+x(i-1)+'" y1="'+y(v[i-1])+'" x2="'+x(i)+'" y2="'+y(v[i])+'" stroke="'+(v[i]>=v[i-1]?'#14a44d':'#e0453a')+'" stroke-width="3" stroke-linecap="round"/>';
-  return '<div class="dbox"><span>'+name+' today</span><b>'+esc(f(v[6]))+'</b><svg viewBox="0 0 320 100" role="img" aria-label="'+name+', last 7 days: '+v.join(', ')+'">'+s+'</svg><small>Last 7 days</small></div>';
+  return '<div class="dbox"><span>'+name+' today</span><b>'+esc(f(v[6]))+'</b><svg viewBox="0 0 320 100" preserveAspectRatio="none" role="img" aria-label="'+name+', last 7 days: '+v.join(', ')+'">'+s+'</svg><small>Last 7 days</small></div>';
 }
 function dOpen(){
   const o=ordersAll.find(function(x){return x.id===dCur.id}),it=o&&(o.items||[])[dCur.n];if(!it)return;
@@ -3520,13 +3537,130 @@ $('bnav').addEventListener('click',function(e){if(e.target.closest('[data-bn="en
 function hdrSync(){
   const b=$('brand'),on=!b.hidden&&!$('app').hidden;
   document.body.classList.toggle('hdr',on);
-  document.body.classList.toggle('slim',$('app').classList.contains('dashon')||!!document.querySelector('.npanel:not([hidden])'));
+  const buying=!$('addcard').hidden;document.body.classList.toggle('buying',buying);
+  document.body.classList.toggle('slim',buying||$('app').classList.contains('dashon')||!!document.querySelector('.npanel:not([hidden])'));
   if(on)document.documentElement.style.setProperty('--hdrh',b.offsetHeight+'px');
 }
 const hdrWatch=new MutationObserver(hdrSync);
-[$('brand'),$('app')].concat(Array.from(document.querySelectorAll('.npanel'))).forEach(function(el){hdrWatch.observe(el,{attributes:true,attributeFilter:['hidden','class']})});
+[$('brand'),$('app'),$('addcard')].concat(Array.from(document.querySelectorAll('.npanel'))).forEach(function(el){hdrWatch.observe(el,{attributes:true,attributeFilter:['hidden','class']})});
 new ResizeObserver(hdrSync).observe($('brand'));
 hdrSync();
+
+/* ---------- Entry page: buy and sell ---------- */
+var entries,eKind,eWay,eEdit,eFocus,eMenu,eFilter;
+function eAll(){return entries||[]}
+function soldOf(id){return eAll().reduce(function(n,x){return n+(x.type==='sell'&&x.productId===id?Number(x.quantity)||0:0)},0)}
+function eIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function eDay(x){return eIso(new Date(Number(x.purchaseDate)||0))}
+function eF(t){if(!eFilter)eFilter={};if(!eFilter[t])eFilter[t]={per:'Daily',from:dateToday(),to:dateToday()};return eFilter[t]}
+function eProd(name){const n=String(name).trim().toLowerCase();return items.find(function(p){return String(p.name).trim().toLowerCase()===n})}
+function eRange(t,per){
+  const n=new Date();let a=new Date(n),b=new Date(n);
+  if(per==='Weekly'){a.setDate(n.getDate()-(n.getDay()+1)%7);b=new Date(a);b.setDate(a.getDate()+6)}
+  if(per==='Monthly'){a=new Date(n.getFullYear(),n.getMonth(),1);b=new Date(n.getFullYear(),n.getMonth()+1,0)}
+  if(per==='Yearly'){a=new Date(n.getFullYear(),0,1);b=new Date(n.getFullYear(),11,31)}
+  eFilter[t]={per:per,from:per==='All'?'':eIso(a),to:per==='All'?'':eIso(b)};
+}
+function renderEntry(){
+  if($('addcard').hidden)return;
+  $('eBack').hidden=!eFocus;
+  $('eCols').innerHTML=(eFocus?[eFocus]:['Sell','Buy']).map(function(t){
+    const f=eF(t),sell=t==='Sell';
+    const list=eAll().filter(function(x){const d=eDay(x);return (x.type==='sell')===sell&&(!f.from||d>=f.from)&&(!f.to||d<=f.to)}).sort(function(a,b){return (b.purchaseDate-a.purchaseDate)||(b.createdAt-a.createdAt)});
+    let menu='';
+    if(eMenu===t)menu='<div class="emenu">'+['Daily','Weekly','Monthly','Yearly','All','Custom date'].map(function(x){return '<button type="button" data-per="'+x+'" data-t="'+t+'" aria-pressed="'+(x===(f.per||'Custom date'))+'">'+x+'</button>'}).join('')
+      +(f.per?'':'<label>From<input type="date" data-k="from" data-t="'+t+'" value="'+f.from+'"></label><label>To<input type="date" data-k="to" data-t="'+t+'" value="'+f.to+'"></label><button type="button" data-done class="enew">Done</button>')+'</div>';
+    return '<section class="ebox"><div class="ehd2"><b>'+t+' entry</b><b class="'+(sell?'ein':'eout')+'">'+money(list.reduce(function(n,x){return n+(Number(x.totalCost)||0)},0))+'</b><button type="button" data-menu="'+t+'">Filter ▾</button>'+menu+'</div>'
+      +'<div class="etr eth"><span>Product</span><span>'+(sell?'Customer':'Company')+'</span><span>Price</span><span>Pc</span><span></span></div>'
+      +(list.map(function(x){const p=items.find(function(i){return i.id===x.productId});
+        return '<div class="etr"><span class="eone">'+(p&&p.photo?'<img src="'+esc(p.photo)+'" alt="">':'')+esc(x.productName)+'</span><span class="eone">'+esc(x.marketName||'–')+'</span><span class="'+(sell?'ein':'eout')+'">'+money(Number(x.totalCost)||0)+'</span><span>'+esc(x.quantity)+(x.unit==='box'?' box':'')+'</span><button type="button" data-edit="'+esc(x.id)+'" aria-label="Edit">'+ICON.edit+'</button></div>'}).join('')||'<p class="hint">Nothing</p>')+'</section>';
+  }).join('');
+}
+function eDraw(){
+  $('eTitle').textContent=(eEdit?'Edit ':'')+eKind+' Entry';
+  $('eType').innerHTML=['Buy','Sell'].map(function(x){return '<button type="button" data-type="'+x+'" aria-pressed="'+(x===eKind)+'">'+x+'</button>'}).join('');
+  $('eMeth').innerHTML=['Cash','bKash','Bank'].map(function(x){return '<button type="button" data-way="'+x+'" aria-pressed="'+(x===eWay)+'">'+x+'</button>'}).join('');
+  $('eDet').textContent=(eKind==='Buy'?'Company':'Customer')+' details';
+  $('eWho').placeholder=eKind==='Buy'?'Company / shop name (optional)':'Customer name';$('eWho').required=eKind==='Sell';
+  eSum();
+}
+function eRows(){return Array.from($('eItems').children)}
+function eVal(r){const i=r.querySelectorAll('input');return {name:i[0].value,qty:parseFloat(i[1].value)||0,price:parseFloat(i[2].value)||0}}
+function eSum(){let n=0;eRows().forEach(function(r){const v=eVal(r),t=Math.round(v.qty*v.price*100)/100;n+=t;r.querySelector('b').textContent=money(t)});$('eTot').textContent='Total '+money(n)}
+function eRow(x){
+  const d=document.createElement('div');d.className='eitem';if(x&&x.id)d.dataset.doc=x.id;
+  d.innerHTML='<input list="eList" placeholder="Product name" aria-label="Product name" required><button type="button" class="ecam" aria-label="Find by picture">📷</button><input type="number" min="0.001" step="any" required placeholder="Pc" aria-label="Pieces"><input type="number" min="0" step="any" required placeholder="Per pc price" aria-label="Price per piece"><b></b><input type="file" accept="image/*" capture="environment" hidden><div class="epick"></div>';
+  const i=d.querySelectorAll('input'),pick=d.querySelector('.epick');
+  i[0].value=x?x.productName:'';i[1].value=x?x.quantity:1;i[2].value=x?x.unitPrice:'';
+  if(x&&x.productId)d.dataset.pid=x.productId;
+  i[0].addEventListener('change',function(){const p=eProd(i[0].value);d.dataset.pid=p?p.id:'';if(p&&eKind==='Sell')i[2].value=p.retail;eSum()});
+  d.querySelector('.ecam').addEventListener('click',function(){i[3].click()});
+  i[3].addEventListener('change',async function(){
+    const file=i[3].files[0];if(!file)return;pick.textContent='Looking…';
+    try{
+      const url=URL.createObjectURL(file),qf=fingerprint(await loadImg(url));URL.revokeObjectURL(url);
+      const found=[];
+      for(const p of items){if(!p.photo)continue;try{found.push({p:p,d:fpDist(qf,fingerprint(await loadImg(p.photo)))})}catch(e){}}
+      found.sort(function(a,b){return a.d-b.d});pick.textContent=found.length?'':'No product has a picture yet.';
+      found.slice(0,4).forEach(function(m){const b=document.createElement('button');b.type='button';b.innerHTML='<img src="'+esc(m.p.photo)+'" alt="">'+esc(m.p.name);
+        b.addEventListener('click',function(){i[0].value=m.p.name;d.dataset.pid=m.p.id;if(eKind==='Sell')i[2].value=m.p.retail;pick.textContent='';eSum()});pick.appendChild(b)});
+    }catch(e){pick.textContent='Could not read that picture.'}
+  });
+  $('eItems').appendChild(d);eSum();
+}
+function eGroup(x){return x.groupId||x.id}
+function eOpen(id){
+  const x=id?eAll().find(function(r){return r.id===id}):null;
+  $('eForm').reset();$('eItems').innerHTML='';$('eMsg').textContent='';
+  eEdit=x?eGroup(x):null;eKind=x&&x.type!=='sell'?'Buy':'Sell';eWay=x&&x.method||'Cash';
+  $('eList').innerHTML=items.map(function(p){return '<option value="'+esc(p.name)+'"></option>'}).join('');
+  $('eWho').value=x?x.marketName||'':'';$('ePhone').value=x?x.phone||'':'';$('eDate').value=x?eDay(x):dateToday();
+  if(x)eAll().filter(function(r){return eGroup(r)===eEdit}).forEach(eRow);else eRow();
+  $('eDel').hidden=!x||!canEdit();$('eDel').textContent='Delete';eDraw();$('eSheet').showModal();
+}
+$('eNew').addEventListener('click',function(){eOpen()});
+$('eClose').addEventListener('click',function(){$('eSheet').close()});
+$('eAdd').addEventListener('click',function(){eRow()});
+$('eItems').addEventListener('input',eSum);
+$('eForm').addEventListener('click',function(e){
+  const t=e.target.closest('[data-type]'),w=e.target.closest('[data-way]');
+  if(t){eKind=t.dataset.type;eDraw()}if(w){eWay=w.dataset.way;eDraw()}
+});
+$('eForm').addEventListener('submit',async function(e){
+  e.preventDefault();if(!canAdd())return;
+  const rows=eRows(),group=eEdit||newId(),date=new Date($('eDate').value+'T12:00:00').getTime(),batch=writeBatch(db),kept={};
+  for(const r of rows){
+    const v=eVal(r),p=items.find(function(i){return i.id===r.dataset.pid})||eProd(v.name);
+    if(!p){$('eMsg').textContent='Choose "'+v.name+'" from the product list. New products are added in Materials.';return}
+    const old=eAll().find(function(x){return x.id===r.dataset.doc}),id=old?old.id:newId();kept[id]=1;
+    batch.set(doc(db,'marketPurchases',id),Object.assign({unit:'pcs',notes:'',createdAt:Date.now(),createdBy:user?user.uid:''},old,{id:id,type:eKind==='Sell'?'sell':'buy',groupId:group,method:eWay,phone:$('ePhone').value.trim(),marketName:$('eWho').value.trim(),purchaseDate:date,productId:p.id,productName:p.name,quantity:v.qty,unitPrice:v.price,totalCost:Math.round(v.qty*v.price*100)/100}));
+  }
+  if(!rows.length){$('eMsg').textContent='Add at least one product.';return}
+  eAll().forEach(function(x){if(eEdit&&eGroup(x)===eEdit&&!kept[x.id])batch.delete(doc(db,'marketPurchases',x.id))});
+  $('eSave').disabled=true;$('eMsg').textContent='Saving…';
+  try{await batch.commit();$('eSheet').close()}
+  catch(err){$('eMsg').textContent='Could not save: '+niceErr(err)}
+  $('eSave').disabled=false;
+});
+$('eDel').addEventListener('click',async function(){
+  if($('eDel').textContent!=='Sure?'){$('eDel').textContent='Sure?';return}
+  const batch=writeBatch(db);eAll().forEach(function(x){if(eGroup(x)===eEdit)batch.delete(doc(db,'marketPurchases',x.id))});
+  try{await batch.commit();$('eSheet').close()}catch(err){$('eMsg').textContent='Could not delete: '+niceErr(err)}
+});
+$('eBack').addEventListener('click',function(){eFocus=eMenu=null;renderEntry()});
+$('eCols').addEventListener('click',function(e){
+  const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+  if(b.dataset.menu){eMenu=eMenu===b.dataset.menu?null:b.dataset.menu}
+  else if(b.dataset.per){const t=b.dataset.t;eFocus=t;if(b.dataset.per==='Custom date')eF(t).per='';else{eRange(t,b.dataset.per);eMenu=null}}
+  else if(b.hasAttribute('data-done'))eMenu=null;
+  else if(b.dataset.edit){eOpen(b.dataset.edit);return}
+  renderEntry();
+});
+$('eCols').addEventListener('change',function(e){
+  const i=e.target.closest('[data-k]');if(!i||!i.value)return;const f=eF(i.dataset.t);
+  f[i.dataset.k]=i.value;if(f.from&&f.to&&f.from>f.to)f[i.dataset.k==='from'?'to':'from']=i.value;eFocus=i.dataset.t;renderEntry();
+});
+document.addEventListener('click',function(e){if(eMenu&&!e.composedPath().some(function(n){return n.id==='eCols'})){eMenu=null;renderEntry()}});
 function syncNavH(){var n=document.getElementById('bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
 </script>
