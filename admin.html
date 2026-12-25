@@ -102,7 +102,7 @@
   </header>
   <section id="dash" hidden aria-label="Dashboard">
     <h2 class="dh">How’s going</h2><div class="dcharts" id="dCharts"></div>
-    <div class="dtabs" id="dTabs"></div><div id="dList"></div>
+    <div class="dtabs" id="dTabs"></div><div class="dtabs" id="dFilters" hidden><select id="dCust" aria-label="Filter by Customer"></select><button type="button" data-u aria-pressed="false">Urgent</button><button type="button" data-f="Ready" aria-pressed="false">Ready</button><button type="button" data-f="NotFound" aria-pressed="false">NotFound</button></div><div id="dList"></div>
     <button type="button" class="ghost" id="dProducts">Product list</button>
     <dialog id="dSheet" aria-labelledby="dWho"><div class="dhead"><b id="dWho"></b><button type="button" id="dClose" aria-label="Close">✕</button></div><div id="dItem"></div><div class="dsts" id="dSts"></div><textarea id="dNote" placeholder="Note" aria-label="Note"></textarea><button type="button" id="dSave">Save note</button><p id="dMsg" role="status"></p></dialog>
   </section>
@@ -3447,7 +3447,9 @@ if(!joining)show('loading');
 /* Keeps the page content one gap above the bottom menu, whatever its height. */
 
 /* ---------- Home dashboard (staff and owner) ---------- */
-var dashOff,dTab,dCur;
+var dashOff,dTab,dCur,dFlt,dUrg,dName;
+// urgent: the delivery window starts within 2 days (or has passed)
+function dUrgent(o){const t=new Date(o.dateFrom||'').getTime();return t-Date.now()<=2*864e5}
 function renderDash(){
   const on=(role==='owner'||role==='staff')&&!dashOff;
   $('dash').hidden=!on;$('app').classList.toggle('dashon',on);
@@ -3457,11 +3459,19 @@ function renderDash(){
   const byDay=days.map(function(d){return ordersAll.filter(function(o){return o.status!=='cancelled'&&new Date(o.createdAt||0).toDateString()===d.toDateString()})});
   $('dCharts').innerHTML=dChart('Order',byDay.map(function(l){return l.length}),String)+dChart('Sell',byDay.map(function(l){return l.reduce(function(n,o){return n+grand(o)},0)}),money);
   $('dTabs').innerHTML=[['new','New'],['prep','Preparing'],['hold','Hold'],['col','Collection']].map(function(t){return '<button type="button" data-d="'+t[0]+'" aria-pressed="'+(t[0]===dTab)+'">'+t[1]+'</button>'}).join('');
-  const want={new:['placed'],prep:['crafting','ready'],hold:['issues'],col:['collection','processing']}[dTab];
+  const want={new:['placed'],prep:['crafting'],hold:['issues'],col:['collection','processing']}[dTab];
   const list=ordersAll.filter(function(o){return want.indexOf(o.status)>=0});
   let out='';
+  $('dFilters').hidden=dTab!=='col';
+  if(dTab==='col'){
+    const names=Array.from(new Set(list.map(function(o){return o.customerName||'Customer'}))).sort();
+    if(names.indexOf(dName)<0)dName='';
+    $('dCust').innerHTML='<option value="">Filter by Customer</option>'+names.map(function(n){return '<option'+(n===dName?' selected':'')+'>'+esc(n)+'</option>'}).join('');
+  }
   if(dTab==='col'){
     list.forEach(function(o){(o.items||[]).forEach(function(it,n){
+      if((dName&&(o.customerName||'Customer')!==dName)||(dUrg&&!dUrgent(o)))return;
+      if(dFlt?it.pstat!==dFlt:(it.pstat==='Ready'||it.pstat==='NotFound'))return;
       out+='<button type="button" class="dcard" data-o="'+esc(o.id)+'" data-n="'+n+'"><span><b>'+esc(o.customerName||'Customer')+'</b><em>'+esc(fmtDate(o.createdAt))+'</em>'+(it.pstat?'<em>'+esc(it.pstat)+'</em>':'')+'</span>'+dItemHtml(it)+'</button>';
     })});
   }else{
@@ -3491,6 +3501,10 @@ async function dPatch(patch){
   try{await updateDoc(doc(db,'orders',o.id),{items:list,updatedAt:Date.now()});o.items=list;$('dMsg').textContent='Saved.';dOpen();renderDash()}
   catch(err){$('dMsg').textContent='Could not save: '+niceErr(err)}
 }
+$('dCust').addEventListener('change',function(){dName=$('dCust').value;renderDash()});
+$('dFilters').addEventListener('click',function(e){const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-u'))dUrg=!dUrg;else dFlt=dFlt===b.dataset.f?'':b.dataset.f;
+  $('dFilters').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x.hasAttribute('data-u')?!!dUrg:x.dataset.f===dFlt))});renderDash()});
 $('dTabs').addEventListener('click',function(e){const b=e.target.closest('[data-d]');if(b){dTab=b.dataset.d;renderDash()}});
 $('dList').addEventListener('click',function(e){const b=e.target.closest('[data-o]');if(!b)return;dCur={id:b.dataset.o,n:Number(b.dataset.n)};dOpen();const o=ordersAll.find(function(x){return x.id===dCur.id});$('dNote').value=o.items[dCur.n].pnote||'';$('dMsg').textContent='';$('dSheet').showModal()});
 $('dSts').addEventListener('click',function(e){const b=e.target.closest('[data-s]');if(b)dPatch({pstat:b.dataset.s})});
@@ -3501,6 +3515,18 @@ $('dProducts').addEventListener('click',dashLeave);
 $('brand').addEventListener('click',function(e){if(e.target.closest('#matAdd,#camBtn,[data-fcat],[data-ftag]'))dashLeave()},true);
 ['q','q2'].forEach(function(id){$(id).addEventListener('input',dashLeave)});
 $('bnav').addEventListener('click',function(e){if(e.target.closest('[data-bn="entry"]'))dashLeave()},true);
+
+/* one header on every page: compact on the dashboard and inside panels */
+function hdrSync(){
+  const b=$('brand'),on=!b.hidden&&!$('app').hidden;
+  document.body.classList.toggle('hdr',on);
+  document.body.classList.toggle('slim',$('app').classList.contains('dashon')||!!document.querySelector('.npanel:not([hidden])'));
+  if(on)document.documentElement.style.setProperty('--hdrh',b.offsetHeight+'px');
+}
+const hdrWatch=new MutationObserver(hdrSync);
+[$('brand'),$('app')].concat(Array.from(document.querySelectorAll('.npanel'))).forEach(function(el){hdrWatch.observe(el,{attributes:true,attributeFilter:['hidden','class']})});
+new ResizeObserver(hdrSync).observe($('brand'));
+hdrSync();
 function syncNavH(){var n=document.getElementById('bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
 </script>

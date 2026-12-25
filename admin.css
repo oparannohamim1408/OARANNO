@@ -623,3 +623,15 @@ main.dashon>:not(#brand):not(#dash){display:none!important}
 #dSheet{width:100%;max-width:520px;max-height:90%;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:16px;background:var(--card);color:var(--text)}
 #dSheet::backdrop{background:#000a}.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 #dNote{width:100%;box-sizing:border-box;height:100px;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;font:inherit}
+#dFilters[hidden]{display:none}
+#dFilters select{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px;max-width:100%}
+
+/* ---------- One header (logo, Paranno, notifications) on every page ---------- */
+#brand:not([hidden]){position:fixed;top:0;left:0;right:0;z-index:75;margin:0;border-radius:0;padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:6px;background:#C20019}
+body.hdr #app{padding-top:var(--hdrh,0px)}
+body.hdr .npanel{top:var(--hdrh,0px)}
+body.slim #brand .hsearch,body.slim #brand .bsearch,body.slim #menuBtn,body.slim #staffMenu{display:none!important}
+body.slim #brand.searching .btop{display:flex}
+#notif.npanel{z-index:72}
+.lb{z-index:85}
+@media print{#brand{display:none!important}body.hdr .npanel{top:0}}
