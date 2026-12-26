@@ -608,7 +608,7 @@ main{padding-bottom:calc(var(--navh,72px) + var(--fgap))}
 .pdbtn svg{width:20px;height:20px}
 
 /* ---------- Home dashboard ---------- */
-main.dashon>:not(#brand):not(#dash){display:none!important}
+main.dashon>:not(#brand):not(#dash):not(.npanel):not(.gmodal):not(.lb){display:none!important}
 #dash{padding:12px}#dash[hidden]{display:none}.dh{margin:0 0 10px;font-size:1.2rem}
 .dcharts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .dbox{border:1px solid var(--line);border-radius:14px;padding:12px}.dbox b{display:block;font-size:1.5rem}.dbox svg{width:100%;display:block}
@@ -640,7 +640,7 @@ body.slim #brand.searching .btop{display:flex}
 body.buying #cats{display:none!important}
 
 /* ---------- Entry page ---------- */
-body.buying main>:not(#brand):not(#addcard){display:none!important}
+body.buying main>:not(#brand):not(#addcard):not(.npanel):not(.gmodal):not(.lb){display:none!important}
 #addcard{border:0;background:none;box-shadow:none}
 .etop{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.etop .enew{margin-left:auto;min-width:55%;text-align:left}
 #addcard button{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:none}
@@ -672,3 +672,13 @@ body.buying main>:not(#brand):not(#addcard){display:none!important}
 #repChips{position:absolute;right:10px;top:56px;z-index:5;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 10px 30px #0006}
 #repChips[hidden]{display:none}#repChips button,#repChips label,#repChips input{display:block;width:100%;box-sizing:border-box;text-align:left;margin-bottom:4px}
 #repChips button{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 12px}#repChips button[aria-pressed=true]{background:#C20019;color:#fff}
+
+/* bottom bar on every page */
+body.hasnav .npanel{bottom:var(--navh,0px)}
+#bnav{z-index:76}
+/* staff reach the product list only through Materials */
+#dProducts{display:none}
+/* rows a little darker than the page behind them */
+.dwrap tbody tr,.etr:not(.eth),.rrow,.rcard,.pmb{background:color-mix(in srgb,var(--bg),#000 6%)}
+.dwrap th,.eth{background:color-mix(in srgb,var(--bg),#000 11%)}
+.etr,.rrow{padding-left:6px;padding-right:6px}
