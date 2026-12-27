@@ -456,3 +456,6 @@ button.bx-card{display:flex;flex-direction:column;gap:4px;align-items:center;jus
 .bx-pics img{width:100%;flex:none;max-height:320px;object-fit:contain;scroll-snap-align:start}
 .bx-sheet textarea{width:100%}
 input.bx-qty{width:84px}
+
+.foot{order:9;height:auto;display:block;margin:18px 0 0;padding:0 12px}
+.bx-banner b{top:10px;left:12px;right:auto;bottom:auto;color:#000;text-align:left;font-size:1.05rem}
