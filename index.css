@@ -424,3 +424,35 @@ main{padding-bottom:calc(var(--navh,72px) + var(--fgap))}
 .paybox{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
 #pdBar{display:flex;flex-direction:column;gap:8px}
 #pdBar .ghost{width:100%}
+
+/* ---------- Footer ---------- */
+.opf{width:100%;background:var(--accent);color:#fff;text-align:center;padding:22px 16px;border-radius:18px;line-height:1.7}
+.opf b{display:block;font-size:1.35rem}
+.opf-ic{display:flex;justify-content:center;gap:26px;margin-top:12px}
+/* ---------- Create Gift Box ---------- */
+.bx-banner{grid-column:1/-1;position:relative;margin:0 0 18px;cursor:pointer}
+.bx-banner img{display:block;width:100%;border-radius:18px}
+.bx-banner b{position:absolute;right:8px;bottom:8px;color:#a10d10;text-align:right;line-height:1.15}
+.bx-body{padding-bottom:calc(var(--navh,0px) + 24px)}
+.bx-steps{display:flex;margin-bottom:14px}
+.bx-steps div{flex:1;position:relative;text-align:center;font-size:.72rem;cursor:pointer}
+.bx-steps div+div::before{content:"";position:absolute;top:15px;left:calc(-50% + 18px);width:calc(100% - 36px);height:2px;background:var(--line)}
+.bx-steps div+div.done::before{background:var(--accent)}
+.bx-steps b{display:block;width:32px;height:32px;line-height:28px;margin:0 auto 4px;border:2px solid var(--line);border-radius:50%}
+.bx-steps .done b{border-color:var(--accent)}
+.bx-steps .on b{background:var(--accent);color:var(--accent-t)}
+.bx-search{display:flex;gap:8px}
+.bx-search input{flex:1;min-width:0}
+.bx-filter button{margin:3px}
+.bx-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.bx-grid>p{grid-column:1/-1}
+button.bx-card{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:flex-start;padding:0 0 10px;overflow:hidden;background:#230509;color:#fff;border-radius:18px}
+.bx-card img{width:100%;aspect-ratio:1;object-fit:cover}
+.bx-card span{padding:0 6px}
+.bx-added{font-weight:700}
+.bx-pop{position:fixed;inset:0;z-index:99;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.bx-sheet{width:100%;max-width:760px;max-height:85%;overflow:auto;background:var(--card);color:var(--text);border-radius:22px 22px 0 0;padding:16px 16px calc(var(--navh,0px) + 16px)}
+.bx-pics{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}
+.bx-pics img{width:100%;flex:none;max-height:320px;object-fit:contain;scroll-snap-align:start}
+.bx-sheet textarea{width:100%}
+input.bx-qty{width:84px}
