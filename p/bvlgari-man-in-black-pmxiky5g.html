@@ -25,7 +25,7 @@
 <meta content="OPARANNO" name="apple-mobile-web-app-title"/>
 <link rel="canonical" href="https://oparannohamim1408.github.io/OARANNO/p/bvlgari-man-in-black-pmxiky5g.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Bvlgari Man in Black","description":"A bold, warm, and spicy-ambery fragrance for men. • Top Notes. Vibrant spices, aged rum, and smoky tobacco. • Heart Notes. Smooth leather softened by iris and creamy tuberose. • Base Notes. Tonka bean, guaiac wood, and warm benzoin.","image":["https://oparannohamim1408.github.io/OARANNO/p/img/bvlgari-man-in-black-pmxiky5g.jpg"],"sku":"pmxiky5g0qpqk","category":"perfume","offers":{"@type":"Offer","url":"https://oparannohamim1408.github.io/OARANNO/p/bvlgari-man-in-black-pmxiky5g.html","priceCurrency":"BDT","price":"1988","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","seller":{"@type":"Organization","name":"OPARANNO"}}}</script>
-<link rel="stylesheet" href="index.css?v=3">
+<link rel="stylesheet" href="index.css?v=4">
 <meta content="1988" property="product:price:amount"/>
 <meta content="BDT" property="product:price:currency"/>
 <script>window.OPR_PRODUCT="pmxiky5g0qpqk";</script>
@@ -257,6 +257,7 @@
 <div hidden="" id="oAddrW"><label for="oAddrSel">Saved address</label><select id="oAddrSel" style="width:100%"></select></div>
 <label for="oA">Receiver address</label>
 <textarea id="oA" style="min-height:90px"></textarea>
+<label for="oArea">Area or district</label><input id="oArea" list="areaList" autocomplete="off" maxlength="40" placeholder="e.g. Uttara, Bhola"><datalist id="areaList"><option value="Mohammadpur"><option value="Uttara"><option value="Badda"><option value="Mohakhali"><option value="Gulshan"><option value="Banani"><option value="Dhanmondi"><option value="Mirpur"><option value="Bashundhara"><option value="Khilgaon"><option value="Rampura"><option value="Motijheel"><option value="Old Dhaka"><option value="Jatrabari"><option value="Gazipur"><option value="Narayanganj"><option value="Savar"><option value="Chattogram"><option value="Sylhet"><option value="Rajshahi"><option value="Khulna"><option value="Barishal"><option value="Rangpur"><option value="Mymensingh"><option value="Cumilla"><option value="Bogura"><option value="Jashore"><option value="Bhola"><option value="Jamalpur"><option value="Noakhali"><option value="Feni"><option value="Tangail"><option value="Faridpur"><option value="Cox's Bazar"></datalist>
 <label for="oStyle">Gift style</label>
 <select id="oStyle" style="width:100%"><option value="regular">Regular</option><option value="surprise">Surprise (the receiver should not know before delivery)</option></select>
 <label for="oDel">Delivery type</label>
@@ -298,9 +299,13 @@
 <div aria-label="My Orders" class="npanel" hidden="" id="myorders" role="dialog">
 <div class="nhead">
 <button aria-label="Back" class="bic" id="moBack" type="button">←</button>
-<span class="ntitle">My Orders</span>
+<span class="ntitle ordtitle">ORDERS</span>
 </div>
 <div class="nbody"><div id="moList"></div></div>
+</div>
+<div aria-label="Order details" class="npanel" hidden="" id="odetail" role="dialog">
+<div class="nhead"><button aria-label="Back" class="bic" id="odBack" type="button">←</button><span class="ntitle" id="odTitle"></span><b id="odTotal"></b></div>
+<div class="nbody" id="odBody"></div>
 </div>
 <div aria-label="Order this" class="npanel" hidden="" id="porder" role="dialog">
 <div class="nhead">
@@ -318,6 +323,7 @@
 <div hidden="" id="poAddrW"><label for="poAddrSel">Saved address</label><select id="poAddrSel" style="width:100%"></select></div>
 <label for="poA">Address</label>
 <textarea autocomplete="street-address" id="poA" style="min-height:90px"></textarea>
+<label for="poArea">Area or district</label><input id="poArea" list="areaList" autocomplete="off" maxlength="40" placeholder="e.g. Uttara, Bhola">
 <label for="poDel">Delivery type</label><select id="poDel" style="width:100%"></select><label for="poZone">Delivery area</label><select id="poZone" style="width:100%"><option value="inside">Inside Dhaka</option><option value="outside">Outside Dhaka</option></select><div class="msg" id="poMsg1" role="status"></div><div class="nact"><button id="poN1" type="button">Next</button></div></div>
 <div hidden id="poRev"><div id="poRevList"></div><label for="poPromo">Promo code</label>
 <div class="promo"><input id="poPromo" autocomplete="off" autocapitalize="characters"><button type="button" class="ghost" id="poPromoBtn">Apply</button></div>
@@ -791,7 +797,7 @@ function giftPrice(p) {
   return typeof p.offer == "number" && p.offer >= 0 ? p.offer : Number(p.retail) || 0;
 }
 function syncOverflow() {
-  document.body.style.overflow = ["gift", "mygift", "acct", "order", "myorders", "porder", "notif", "pdetail", "invoice", "mepanel", "infopage"].some(function(id) {
+  document.body.style.overflow = ["gift", "mygift", "acct", "order", "myorders", "odetail", "porder", "notif", "pdetail", "invoice", "mepanel", "infopage"].some(function(id) {
     return !$(id).hidden;
   }) ? "hidden" : "";
 }
@@ -959,7 +965,7 @@ function startCraftPub() {
   unsubCraftPub || (unsubCraftPub = onSnapshot(collection(db, "craftItems"), function(snap) {
     craftAll = snap.docs.map(function(d) {
       return Object.assign({ id: d.id }, d.data());
-    }), $("gift").hidden || renderGift(), $("mygift").hidden || renderMyGift();
+    }), $("gift").hidden || renderGift(), $("mygift").hidden || renderMyGift(), $("myorders").hidden || renderMyOrders();
   }, function() {
     craftAll = [];
   }), unsubReadyPub = onSnapshot(collection(db, "readyGifts"), function(snap) {
@@ -1279,7 +1285,7 @@ var BKASH_NUMBER = "01342054583", DELIVERY = {
   "গিফ্টে ক্যাশ অন ডেলিভারি থাকবে না। গিফ্টের সম্পূর্ণ পেমেন্ট অনলাইনে করতে হবে।",
   "অর্ডার করার সময় থেকে আর্জেন্ট ডেলিভারিতে ১-২ দিন, রেগুলার ডেলিভারিতে ৩ দিন এবং চিপেস্ট ডেলিভারিতে ৩-৪ দিন লাগতে পারে।"
 ];
-var STAT = { placed: "Waiting for confirmation", collection: "Collecting items", crafting: "Crafting your gift", ready: "Ready to dispatch", ondelivery: "On delivery", delivered: "Delivered", receive: "Received", issues: "There is an issue, we will contact you", archived: "Completed", cancelled: "Cancelled", processing: "Collecting items" };
+var STAT = { design: "Designing", placed: "Waiting for confirmation", collection: "Collecting items", crafting: "Crafting your gift", ready: "Ready to dispatch", ondelivery: "On delivery", delivered: "Delivered", receive: "Received", issues: "There is an issue, we will contact you", archived: "Completed", cancelled: "Cancelled", processing: "Collecting items" };
 function normStatus(o) {
   return o.status === "processing" && oType(o) === "gift" ? "collection" : o.status;
 }
@@ -1445,7 +1451,7 @@ $("oNext").addEventListener("click", function() {
  oMsg("oMsg1", "Choose who this gift is for.");
  return;
  }
-  let f = { name: $("oN").value.trim(), phone: $("oP").value.trim(), occasion: $("oOc").value.trim(), from: $("oF").value, to: $("oT").value, address: $("oA").value.trim(), delivery: $("oDel").value, zone: $("oZone").value, style: $("oStyle").value };
+  let f = { name: $("oN").value.trim(), phone: $("oP").value.trim(), occasion: $("oOc").value.trim(), from: $("oF").value, to: $("oT").value, address: $("oA").value.trim(), area: $("oArea").value.trim(), delivery: $("oDel").value, zone: $("oZone").value, style: $("oStyle").value };
   if (!f.name) {
     oMsg("oMsg1", "Enter the receiver name.");
     return;
@@ -1468,6 +1474,10 @@ $("oNext").addEventListener("click", function() {
   }
   if (f.to < f.from) {
     oMsg("oMsg1", "The last date cannot be before the first date.");
+    return;
+  }
+  if (!f.area) {
+    oMsg("oMsg1", "Enter the area or district.");
     return;
   }
   if (!f.address) {
@@ -1523,6 +1533,7 @@ $("oPlace").addEventListener("click", async function() {
     dateFrom: f.from,
     dateTo: f.to,
     address: f.address,
+    area: f.area,
     deliveryType: f.delivery,
     deliveryZone: f.delivery === "cheapest" ? f.zone : "",
     deliveryCharge: t.delivery,
@@ -1569,7 +1580,7 @@ $("oToOrders").addEventListener("click", function() {
   closeOrder(), closeMyGift(), openMyOrders();
 });
 function openMyOrders() {
-  user && ($("myorders").hidden = !1, syncOverflow(), renderMyOrders());
+  user && (startCraftPub(), $("myorders").hidden = !1, syncOverflow(), renderMyOrders());
 }
 function closeMyOrders() {
   $("myorders").hidden = !0, syncOverflow();
@@ -1590,17 +1601,98 @@ function payLine(o){
   if(m==='cod')return '<div class="ol">Payment: <b>Cash on delivery</b></div>';
   return '<div class="ol">Payment chosen: '+(o.payType==='half'?'Half':'Full')+' · '+esc(money(Number(o.payAmount)||0))+' by '+esc(payName(o))+' · '+(m==='bank'?'Reference':'Transaction ID')+': <b>'+esc(o.txnId)+'</b></div>';
 }
-function renderMyOrders() {
-  if (!myOrders.length) {
-    $("moList").innerHTML = '<p class="hint">No orders yet.</p>';
-    return;
-  }
-  $("moList").innerHTML = myOrders.map(function(o) {
-    let st = normStatus(o), gift = oType(o) === "gift", paid = Number(o.paidAmount) || 0, h = '<div class="ocard"><div class="oh"><span><b>' + esc(fmtDate(o.createdAt)) + '</b><span class="otype">' + (gift ? "Gift order" : "Product order") + '</span></span><span class="ostat s-' + esc(st) + '">' + esc(statText(o, st)) + "</span></div>" + orderItemsHtml(o) + "<hr>";
-    return gift ? h += ((Number(o.curationCharge) || 0) > 0 ? '<div class="ol">Curation charge: ' + esc(money(o.curationCharge)) + "</div>" : "") + '<div class="ol">Delivery: ' + esc(delivLabel(o)) + " · " + esc(money(Number(o.deliveryCharge) || 0)) + '</div><div class="ol">Needed: ' + esc(fmtDay(o.dateFrom)) + " to " + esc(fmtDay(o.dateTo)) + " · For " + esc(o.receiverName) + (o.giftStyle === "surprise" ? " · <b>Surprise</b>" : "") + "</div>" : h += '<div class="ol">Deliver to: ' + esc(o.receiverName) + " · " + esc(o.receiverPhone) + "<br><small>" + esc(o.address) + "</small></div>", (Number(o.extraCharge) || 0) > 0 && (h += '<div class="ol">Extra charge: <b>' + esc(money(o.extraCharge)) + "</b>" + (o.extraNote ? " <small>(" + esc(o.extraNote) + ")</small>" : "") + "</div>"), h += '<div class="ol" style="font-size:1.02rem">Total: <b>' + esc(money(grand(o))) + "</b></div>", st === "cancelled" || (gift ? h += st === "placed" ? '<div class="ol"><small>We are checking your payment (' + esc(money(Number(o.payAmount) || 0)) + " sent by " + esc(payName(o)) + ").</small></div>" : '<div class="ol">Paid: <b>' + esc(money(paid)) + "</b>" + (dueOf(o) > 0 ? " · Due: <b>" + esc(money(dueOf(o))) + "</b>" : " · Fully paid") + "</div>" : h += payNote(o)), h + "</div>";
+/* ---------- My Orders: list and detail ---------- */
+var OD_STEPS=[["Collection",["collection","processing"]],["Design",["design"]],["Crafting",["crafting","ready"]],["On Delivery",["ondelivery"]],["Delivered",["delivered","receive","archived"]]],odId="",odTab="inv",odEdit=-1,odSaving=false;
+function ordNo(o){return "#"+String(o.id).slice(-6).toUpperCase()}
+function ordArea(o){return o.area||(o.deliveryZone||o.zone?((o.deliveryZone||o.zone)==="outside"?"Outside Dhaka":"Inside Dhaka"):"")}
+function ordDates(o){return o.dateFrom?fmtDay(o.dateFrom)+" – "+fmtDay(o.dateTo):""}
+function ordStep(o){var s=normStatus(o);for(var n=0;n<OD_STEPS.length;n++)if(OD_STEPS[n][1].indexOf(s)>=0)return n;return -1}
+function ordStrip(o){
+  var st=normStatus(o);
+  if(st==="cancelled"||st==="issues"||ordStep(o)===4||!o.dateTo)return '<div class="ostrip"><span>Ordered '+esc(fmtDate(o.createdAt))+'</span></div>';
+  var d=Math.round((new Date(o.dateTo+"T00:00:00")-new Date().setHours(0,0,0,0))/864e5);
+  return '<div class="ostrip'+(d<0?' late':'')+'"><span>Needed by '+esc(fmtDay(o.dateTo))+'</span><span>'+(d<0?"Overdue by "+(-d)+(d===-1?" day":" days"):d===0?"Today":d+(d===1?" day left":" days left"))+'</span></div>';
+}
+function ordChips(o){var a=ordDates(o),b=ordArea(o);return '<div class="ochips">'+(a?'<span>'+esc(a)+'</span>':'')+(b?'<span>'+esc(b)+'</span>':'')+'</div>'}
+function ordThumb(i){var p=draftLookup(i).photo;return p?'<img class="othumb" src="'+esc(p)+'" alt="">':'<span class="othumb"></span>'}
+function ordCust(o,n){var i=o.items[n],m=(o.custom||{})[n]||{};return {text:m.text||i.text||"",pic:m.photo||i.pic||""}}
+function ordCanCust(o,n){
+  var i=o.items[n],src=i.type==="product"?prods.find(function(x){return x.id===i.id}):i.type==="ready"?null:craftAll.find(function(x){return x.id===i.id}),c=ordCust(o,n);
+  return !!(c.text||c.pic||(src&&src.custom&&ordOpenForEdit(o)));
+}
+function ordOpenForEdit(o){return ["placed","collection","processing"].indexOf(normStatus(o))>=0}
+function renderMyOrders(){
+  if(odId&&!$("odetail").hidden&&odEdit<0)odDraw();
+  if(!myOrders.length){$("moList").innerHTML='<p class="hint">No orders yet.</p>';return}
+  $("moList").innerHTML=myOrders.map(function(o){
+    var st=normStatus(o),items=o.items||[],cu=items.some(function(i,n){var c=ordCust(o,n);return c.text||c.pic});
+    var pay=st==="cancelled"?"":st==="placed"&&oType(o)==="gift"?'We are checking your payment ('+esc(money(Number(o.payAmount)||0))+' sent by '+esc(payName(o))+').':dueOf(o)>0?'Due: '+esc(money(dueOf(o))):'Fully paid';
+    return '<button type="button" class="ocard2" data-od="'+esc(o.id)+'">'+ordStrip(o)+'<div class="obody"><div class="otop"><b>'+esc(o.receiverName||o.customerName)+'</b><b>'+esc(money(grand(o)))+'</b></div><div class="osub">'+esc(ordNo(o))+' · '+items.length+(items.length===1?' item':' items')+' <span class="otype">'+(oType(o)==="gift"?"Gift":"Product")+'</span><span class="ostat s-'+esc(st)+'">'+esc(statText(o,st))+'</span></div>'+ordChips(o)+
+      items.slice(0,3).map(function(i){return '<div class="orow">'+ordThumb(i)+'<b>×'+esc(i.qty)+'</b><span>'+esc(i.name)+'</span></div>'}).join("")+
+      (items.length>3?'<div class="omore">+'+(items.length-3)+' more</div>':'')+(cu?'<span class="ocust">Customization</span>':'')+(pay?'<div class="opay">'+pay+'</div>':'')+'</div></button>';
   }).join("");
 }
-var poItem = null, poQty = 1, pendingPO = null, popAfter = "gift";
+function odLine(a,b,cls){return '<div class="oline'+(cls?' '+cls:'')+'"><span>'+a+'</span><b>'+b+'</b></div>'}
+function odDraw(){
+  var o=myOrders.find(function(x){return x.id===odId});if(!o){odClose();return}
+  var st=normStatus(o),cur=ordStep(o),done=cur===4,at=o.stageAt||{},items=o.items||[];
+  $("odTitle").textContent=ordNo(o);$("odTotal").textContent=money(grand(o));
+  var h='<div class="obox"><div class="otop"><b>'+esc(o.receiverName||"")+'</b><span class="ostat">'+esc(statText(o,st))+'</span></div>'+ordChips(o);
+  if(st==="cancelled"||st==="issues")h+='<p class="oalert">'+esc(statText(o,st))+'</p>';
+  else h+='<ol class="otl">'+OD_STEPS.map(function(s,n){
+    var t=0;s[1].forEach(function(k){if(at[k]&&(!t||at[k]<t))t=at[k]});
+    var d=t?new Date(t):null;
+    return '<li class="'+(n<cur||done?'done':n===cur?'now':'')+'"><i></i><span>'+s[0]+'</span><small>'+(d?esc(d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))+'<br>'+esc(d.toLocaleDateString(void 0,{day:"numeric",month:"short"})):'—')+'</small></li>'}).join("")+'</ol>';
+  h+='</div>';
+  var ph=(o.photos||[]).filter(Boolean);
+  h+='<div class="obox"><h3>Pictures</h3>'+(ph.length?'<div class="ophotos">'+ph.map(function(u){return '<img src="'+esc(u)+'" alt="Order picture">'}).join("")+'</div>':'<p class="hint">Pictures of your order will show here once our team adds them.</p>')+'</div>';
+  h+='<div class="otabs"><button type="button" data-tab="inv" class="'+(odTab==="inv"?'on':'')+'">Invoice</button><button type="button" data-tab="del" class="'+(odTab==="del"?'on':'')+'">Delivery</button></div><div class="obox">';
+  if(odTab==="inv"){
+    h+=items.map(function(i,n){
+      var c=ordCust(o,n),chips='<span>'+esc(i.qty)+' pcs</span>'+(i.parts&&i.parts.length?'<span>Includes: '+esc(i.parts.join(", "))+'</span>':'');
+      var x='<div class="oitem">'+ordThumb(i)+'<div><b>'+esc(i.name)+'</b><div>'+esc(money((Number(i.price)||0)*(Number(i.qty)||0)))+'</div><div class="ochips">'+chips+'</div>';
+      if(ordCanCust(o,n))x+='<button type="button" class="ocust" data-cu="'+n+'">'+(c.text||c.pic?'View customization':'Add customization')+'</button>';
+      if(odEdit===n){
+        var img=c.pic?(/^(data:image|https?:)/.test(c.pic)?'<a href="'+esc(c.pic)+'" target="_blank" rel="noopener"><img class="ocpic" src="'+esc(c.pic)+'" alt="Your picture"></a>':esc(c.pic)):'';
+        x+='<div class="ocbox">'+(ordOpenForEdit(o)?'<label for="odText">Your text</label><textarea id="odText">'+esc(c.text)+'</textarea>'+img+'<label for="odPic">Your picture</label><input type="file" accept="image/*" id="odPic"><button type="button" data-save="'+n+'">Save customization</button>':'<p>'+(esc(c.text)||'No text given.')+'</p>'+img+'<p class="hint">Design has started, so this can no longer be changed.</p>')+'<div class="msg" id="odMsg" role="status"></div></div>';
+      }
+      return x+'</div></div>';
+    }).join("");
+    if(Number(o.promoOff)>0)h+=odLine("Promo "+esc(o.promoCode||""),"−"+esc(money(o.promoOff)));
+    h+=odLine("Curation charge",esc(money(Number(o.curationCharge)||0)))+odLine("Delivery charge",esc(money(Number(o.deliveryCharge)||0)))+odLine("Extra charge"+(o.extraNote?" ("+esc(o.extraNote)+")":""),esc(money(Number(o.extraCharge)||0)))+odLine("Total",esc(money(grand(o))),"big")+odLine("Paid",esc(money(Number(o.paidAmount)||0)))+odLine("Due",esc(money(dueOf(o))),"big")+(st==="cancelled"?'':payLine(o));
+    if(o.customerNote)h+='<div class="onote"><b>Note from Oparanno</b><p>'+esc(o.customerNote)+'</p></div>';
+  }else{
+    h+=odLine("Name",esc(o.receiverName))+odLine("Phone",esc(o.receiverPhone))+odLine("Address",esc(o.address))+(ordArea(o)?odLine("Area",esc(ordArea(o))):'')+odLine("Delivery type",esc(delivLabel(o)))+'<button type="button" class="oprint" data-print="1">Print</button>';
+  }
+  $("odBody").innerHTML=h+'</div>';
+}
+function odOpen(id){odId=id;odTab="inv";odEdit=-1;$("odetail").hidden=false;odDraw();$("odBody").scrollTop=0;syncOverflow()}
+function odClose(){$("odetail").hidden=true;odId="";odEdit=-1;syncOverflow()}
+function odShrink(file){return new Promise(function(ok,no){
+  var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var s=Math.min(1,800/Math.max(im.width,im.height)),cv=document.createElement("canvas"),q=.75,out;cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);var g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);do{out=cv.toDataURL("image/jpeg",q);q-=.15}while(out.length>130000&&q>.2);URL.revokeObjectURL(u);out.length>200000?no(new Error("big")):ok(out)};
+  im.onerror=function(){URL.revokeObjectURL(u);no(new Error("bad"))};im.src=u;
+})}
+$("moList").addEventListener("click",function(e){var b=e.target.closest("[data-od]");b&&odOpen(b.getAttribute("data-od"))});
+$("odBack").addEventListener("click",odClose);
+$("odBody").addEventListener("click",async function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var o=myOrders.find(function(x){return x.id===odId});if(!o)return;
+  if(b.dataset.tab){odTab=b.dataset.tab;odEdit=-1;odDraw()}
+  else if(b.dataset.cu!==undefined){var n=Number(b.dataset.cu);odEdit=odEdit===n?-1:n;odDraw()}
+  else if(b.dataset.print){$("invTitle").textContent="Receiver slip";$("invDoc").innerHTML='<div class="oslip"><h2>Oparanno</h2><p>Order '+esc(ordNo(o))+'</p><p><b>'+esc(o.receiverName)+'</b><br>'+esc(o.receiverPhone)+'<br>'+esc(o.address)+(o.area?'<br>'+esc(o.area):'')+'</p></div>';$("invoice").hidden=false;syncOverflow()}
+  else if(b.dataset.save!==undefined&&!odSaving){
+    var k=b.dataset.save,text=$("odText").value.trim(),file=$("odPic").files[0],msg=$("odMsg"),old=(o.custom||{})[k]||{};
+    if(!text&&!file&&!old.photo){msg.textContent="Write your text or choose a picture.";return}
+    odSaving=true;b.disabled=true;msg.textContent="Saving…";
+    try{
+      var photo=file?await odShrink(file):old.photo||"",up={updatedAt:Date.now()};
+      up["custom."+k]={text:text,photo:photo};
+      await updateDoc(doc(db,"orders",o.id),up);odEdit=-1;odDraw();gToast("Customization saved.");
+    }catch(err){msg.textContent=err&&err.code==="permission-denied"?"Saving is not turned on yet. Please send it to us on WhatsApp.":"Could not save. Check the picture and your connection, then try again.";b.disabled=false}
+    odSaving=false;
+  }
+});
 function orderBtn(p) {
   return p.stock === "out" ? "" : '<button type="button" class="obtn" data-po="' + esc(p.id) + '">Order</button>';
 }
@@ -1707,6 +1799,10 @@ $("poPlace").addEventListener("click", async function() {
     poMsg("Enter a valid phone number.");
     return;
   }
+  if (!$("poArea").value.trim()) {
+    poMsg("Enter your area or district.");
+    return;
+  }
   if (!address) {
     poMsg("Enter your address.");
     return;
@@ -1725,6 +1821,7 @@ $("poPlace").addEventListener("click", async function() {
     receiverName: name,
     receiverPhone: phone,
     address,
+    area: $("poArea").value.trim(),
     items: poLines().map(function(l) { return { type: "product", id: l.p.id, name: l.p.name, price: giftPrice(l.p), qty: l.qty, text: "", pic: "" }; }),
     itemsTotal: pt.sub, promoCode: promoObj ? promoObj.code : "", promoOff: pt.off, curationCharge: pt.cur, deliveryCharge: pt.delivery, deliveryType: $("poDel").value, zone: $("poZone").value,
     total,
