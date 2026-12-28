@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OPARANNO">
-<link rel="stylesheet" href="admin.css?v=2">
+<link rel="stylesheet" href="admin.css?v=4">
 </head>
 <body>
 
@@ -102,7 +102,7 @@
   </header>
   <section id="dash" hidden aria-label="Dashboard">
     <h2 class="dh">How’s going</h2><div class="dcharts" id="dCharts"></div>
-    <div class="dtabs" id="dTabs"></div><div class="dtabs" id="dFilters" hidden><button type="button" data-u aria-pressed="false">Urgent</button><button type="button" data-f="Ready" aria-pressed="false">Ready</button><button type="button" data-f="NotFound" aria-pressed="false">NotFound</button><select id="dCust" aria-label="Filter by Customer"></select></div><div id="dList"></div>
+    <div id="dBoxes"></div><div class="dtabs" id="dTabs"></div><div class="dtabs" id="dFilters" hidden><button type="button" data-u aria-pressed="false">Urgent</button><button type="button" data-f="Ready" aria-pressed="false">Ready</button><button type="button" data-f="NotFound" aria-pressed="false">NotFound</button><select id="dCust" aria-label="Filter by Customer"></select></div><div id="dList"></div>
     <button type="button" class="ghost" id="dProducts">Product list</button>
     <dialog id="dSheet" aria-labelledby="dWho"><div class="dhead"><b id="dWho"></b><button type="button" id="dClose" aria-label="Close">✕</button></div><div id="dItem"></div><div class="dsts" id="dSts"></div><textarea id="dNote" placeholder="Note" aria-label="Note"></textarea><button type="button" id="dSave">Save note</button><p id="dMsg" role="status"></p></dialog>
   </section>
@@ -162,13 +162,14 @@
   <div class="card" id="detailcard" hidden><div id="detailcontent"></div><button type="button" class="ghost" id="closedetail">Close details</button></div>
   <section id="matpage" hidden>
       <div id="matMenu" hidden></div>
-      <div id="matHead" hidden><button type="button" class="ghost" id="matBack">&larr; Materials</button><h2 id="matTitle" style="margin:10px 0 6px;font-size:1.15rem"></h2><div class="cchips" id="matCats" hidden></div><p class="hint" id="matCatsNote" hidden></p></div>
+      <div id="matHead" hidden><button type="button" class="ghost" id="matBack">&larr; Materials</button> <button type="button" class="ghost" id="mAdd">+ Add</button> <button type="button" class="ghost" id="mFind" aria-label="Search">🔍</button><div id="mBar" hidden><input id="mQ" placeholder="Search" aria-label="Search"><button type="button" class="ghost" id="mCam" aria-label="Search by picture">📷</button></div><h2 id="matTitle" style="margin:10px 0 6px;font-size:1.15rem"></h2><div class="cchips" id="matCats" hidden></div><p class="hint" id="matCatsNote" hidden></p></div>
       <div id="matList" hidden></div>
     </section>
     <div class="card" id="listcard">
     <div id="rows" class="list"></div>
   </div>
 
+  <div class="npanel" id="oview" hidden role="dialog" aria-label="Order"><div id="ovBody"></div></div>
   <div class="npanel" id="shEd" hidden role="dialog" aria-label="Shop settings">
     <div class="nhead"><button type="button" class="bic" id="shBack" aria-label="Back">&larr;</button><span class="ntitle">Shop settings</span></div>
     <div class="nbody">
@@ -1181,7 +1182,7 @@ function matNote(t){
 }
 $('matCats').addEventListener('click',function(e){
   const b=e.target.closest('button[data-fc]');if(!b)return;
-  curCat=b.getAttribute('data-fc');matCatsDraw();render();
+  curCat=curCat===b.getAttribute('data-fc')?'':b.getAttribute('data-fc');matCatsDraw();render();
 });
 async function saveOrder(ids){
   if(!canAdd()||arrangeBusy||!ids.length)return;
@@ -2073,7 +2074,7 @@ const ORDER_RULES=[
 ];
 const GIFT_STAGES=['placed','collection','crafting','ready','ondelivery','delivered','receive','archived'];
 const PROD_STAGES=['placed','processing','ondelivery','delivered','archived'];
-const STAFF_LABEL={placed:'Confirm',processing:'Processing',collection:'Collection',crafting:'Crafting',ready:'Ready to dispatch',ondelivery:'On delivery',delivered:'Delivered',receive:'Receive',issues:'Issues',archived:'Archive',cancelled:'Cancelled'};
+const STAFF_LABEL={placed:'Confirm',processing:'Processing',collection:'Collection',crafting:'Crafting',ready:'Ready to dispatch',ondelivery:'On delivery',delivered:'Delivered',receive:'Review',issues:'Issues',archived:'Archive',cancelled:'Cancelled'};
 const STAT={placed:'Waiting for confirmation',collection:'Collecting items',crafting:'Crafting your gift',ready:'Ready to dispatch',ondelivery:'On delivery',delivered:'Delivered',receive:'Received',issues:'There is an issue, we will contact you',archived:'Completed',cancelled:'Cancelled',processing:'Collecting items'};
 function normStatus(o){return (o.status==='processing'&&oType(o)==='gift')?'collection':o.status}
 function statText(o,st){return (oType(o)==='product'&&st==='processing')?'Processing':(STAT[st]||st)}
@@ -2321,19 +2322,58 @@ function soCard(o){
 }
 function renderStaffOrders(){
   const cnt=function(t){return ordersAll.filter(function(o){return oType(o)===t&&normStatus(o)==='placed'}).length};
-  $('soTabs').innerHTML=[['gift','Gift order'],['product','Product order']].map(function(f){
-    return '<button type="button" data-st="'+f[0]+'"'+(f[0]===soType?' class="on"':'')+'>'+f[1]+(cnt(f[0])?' ('+cnt(f[0])+' new)':'')+'</button>';
-  }).join('');
-  const mine=ordersAll.filter(function(o){return oType(o)===soType});
-  const keys=soStatuses(soType).concat(['cancelled']);
-  if(soFilter!=='all'&&keys.indexOf(soFilter)<0)soFilter='placed';
-  $('soChips').innerHTML=keys.map(function(k){
-    const n=mine.filter(function(o){return normStatus(o)===k}).length;
-    return '<button type="button" data-so="'+k+'"'+(k===soFilter?' class="on"':'')+'>'+esc(stageLabel(k))+' ('+n+')</button>';
-  }).join('')+'<button type="button" data-so="all"'+(soFilter==='all'?' class="on"':'')+'>All ('+mine.length+')</button>';
-  const list=mine.filter(function(o){return soFilter==='all'||normStatus(o)===soFilter});
-  $('soList').innerHTML=list.map(soCard).join('')||'<p class="hint">Nothing else</p>';
+  const mine=ordersAll.filter(function(o){return oType(o)===soType}),keys=soStatuses(soType).concat(['cancelled']);
+  if(keys.indexOf(soFilter)<0)soFilter='';
+  $('soTabs').innerHTML='<select id="soKind" aria-label="Order type"><option value="gift"'+(soType==='gift'?' selected':'')+'>Curation</option><option value="product"'+(soType==='product'?' selected':'')+'>Normal</option></select>';
+  $('soChips').innerHTML=soFilter?'<button type="button" data-so="">← Boards</button><b>'+esc(stageLabel(soFilter))+'</b>':'';
+  $('soList').innerHTML=soFilter?(mine.filter(function(o){return normStatus(o)===soFilter}).map(miniCard).join('')||'<p class="hint">Nothing else</p>')
+    :'<div class="boards">'+keys.map(function(k){return '<button type="button" data-board="'+k+'"><b>'+String(mine.filter(function(o){return normStatus(o)===k}).length).padStart(2,'0')+'</b><span>'+esc(stageLabel(k))+'</span></button>'}).join('')+'</div>';
+  if(ovId&&!$('oview').hidden)ovDraw();
 }
+function miniCard(o){
+  const n=(o.items||[]).reduce(function(s,i){return s+(Number(i.qty)||1)},0);
+  return '<button type="button" class="mini" data-open="'+esc(o.id)+'"><span><b>'+esc(o.customerName||'Customer')+'</b><b>'+esc(money(grand(o)))+'</b></span><span>#'+esc(o.id.slice(-5).toUpperCase())+' · '+n+' items <em class="ostat s-'+esc(normStatus(o))+'">'+esc(stageLabel(normStatus(o)))+'</em></span><span>'+(o.dateFrom?esc(fmtDay(o.dateFrom))+' – '+esc(fmtDay(o.dateTo))+' · ':'')+esc(o.address||'')+'</span></button>';
+}
+var ovId,ovTab;
+const MARKS=['Urgent','Hold','Designed','Need change','Extra card'];
+function ovOrder(){return ordersAll.find(function(o){return o.id===ovId})}
+function ovOpen(id){ovId=id;ovTab='items';$('oview').hidden=false;ovDraw();$('oview').scrollTop=0}
+function ovDraw(){
+  const o=ovOrder();if(!o){$('oview').hidden=true;return}
+  const st=normStatus(o),stages=stagesOf(o),next=stages[stages.indexOf(st)+1],code=o.id.slice(-5).toUpperCase(),marks=o.marks||[],pics=o.giftPics||[];
+  const keep=$('ovBody').querySelector('details'),wasOpen=keep&&keep.open;
+  $('ovBody').innerHTML='<div class="ovr"><button type="button" data-ov="back" aria-label="Back">←</button><span><b data-ov="copy">#'+esc(code)+' ⧉</b><br><small>'+esc(stageLabel(st))+'</small></span>'+(o.customerPhone?'<a href="'+esc(waHref(o.customerPhone,orderWaText(o,code)))+'" target="_blank" rel="noopener noreferrer">Chat with Sender</a>':'')+'</div>'
+    +'<div class="ovr"><span class="dav">'+esc((o.customerName||'C').charAt(0).toUpperCase())+'</span><b class="grow">'+esc(o.customerName||'Customer')+'</b><b>'+esc(money(grand(o)))+'</b></div>'
+    +'<div class="ovr">'+(o.dateFrom?'<span>'+esc(fmtDay(o.dateFrom))+' – '+esc(fmtDay(o.dateTo))+'</span>':'')+'<label>Deadline <input type="date" data-ov="deadline" value="'+esc(o.deadline||'')+'"></label><select data-ov="status" aria-label="Status">'+soStatuses(oType(o)).concat(['cancelled']).map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+esc(stageLabel(k))+'</option>'}).join('')+'</select></div>'
+    +'<details class="marks"><summary>＋ Mark'+(marks.length?': '+esc(marks.join(', ')):'')+'</summary>'+MARKS.map(function(m){return '<label><input type="checkbox" data-mark="'+m+'"'+(marks.indexOf(m)>=0?' checked':'')+'> '+m+'</label>'}).join('')+'</details>'
+    +'<div class="pics">'+pics.map(function(p,i){return '<figure><img src="'+esc(p)+'" alt="Gift photo"><button type="button" data-del="'+i+'" aria-label="Remove">✕</button></figure>'}).join('')+(pics.length<4?'<label class="up">Upload Image<input type="file" accept="image/*" data-ov="pic" hidden></label>':'')+'</div>'
+    +(next&&st!=='cancelled'?'<label class="slide">Slide to: '+esc(stageLabel(next))+'<input type="range" min="0" max="100" value="0" data-ov="slide"></label>':'')
+    +'<div class="ovr tabs"><button type="button" data-tab="items" aria-pressed="'+(ovTab==='items')+'">Items '+(o.items||[]).length+'</button><button type="button" data-tab="deliv" aria-pressed="'+(ovTab==='deliv')+'">Delivery</button></div>'
+    +(ovTab==='items'?(o.items||[]).map(function(it){const p=it.pic||draftLookup(it).photo;return '<div class="ovr item">'+(p?'<img src="'+esc(p)+'" alt="">':'')+'<span class="grow"><b>'+esc(it.name)+'</b><br>'+esc(it.text||'')+(it.pstat?' · '+esc(it.pstat):'')+'</span><span>'+esc(money(Number(it.price)||0))+'<br>×'+(Number(it.qty)||1)+'</span></div>'}).join('')
+      :'<p><b>'+esc(o.receiverName)+'</b> · '+esc(o.receiverPhone)+'<br>'+esc(o.address)+'<br>'+esc(delivLabel(o))+' · '+esc(money(Number(o.deliveryCharge)||0))+'</p>')
+    +'<details'+(wasOpen?' open':'')+'><summary>Payment, notes, print</summary>'+soCard(o)+'</details>';
+}
+async function ovSave(patch){const o=ovOrder();if(o&&await ordUpdate(o.id,patch)){Object.assign(o,patch)}ovDraw()}
+$('ovBody').addEventListener('click',function(e){
+  const t=e.target,o=ovOrder();if(!o)return;
+  if(t.closest('[data-ov="back"]')){$('oview').hidden=true;syncOverflow()}
+  else if(t.closest('[data-ov="copy"]')&&navigator.clipboard)navigator.clipboard.writeText(o.id.slice(-5).toUpperCase());
+  else if(t.dataset.tab){ovTab=t.dataset.tab;ovDraw()}
+  else if(t.dataset.del)ovSave({giftPics:(o.giftPics||[]).filter(function(p,i){return i!==Number(t.dataset.del)})});
+});
+$('ovBody').addEventListener('change',async function(e){
+  const t=e.target,o=ovOrder();if(!o)return;
+  if(t.dataset.ov==='deadline')ovSave({deadline:t.value});
+  else if(t.dataset.ov==='status'){await setOrderStatus(o,t.value);ovDraw()}
+  else if(t.dataset.mark)ovSave({marks:MARKS.filter(function(m){return m===t.dataset.mark?t.checked:(o.marks||[]).indexOf(m)>=0})});
+  else if(t.dataset.ov==='pic'&&t.files[0])shrink(t.files[0],function(url){ovSave({giftPics:(o.giftPics||[]).concat([url])})});
+  else if(t.dataset.ov==='slide'){if(Number(t.value)>90){const s=stagesOf(o);await setOrderStatus(o,s[s.indexOf(normStatus(o))+1]);ovDraw()}else t.value=0}
+});
+$('soList').addEventListener('click',function(e){
+  const b=e.target.closest('[data-board]'),c=e.target.closest('[data-open]');
+  if(b){soFilter=b.dataset.board;renderStaffOrders()}if(c)ovOpen(c.dataset.open);
+});
+$('soTabs').addEventListener('change',function(e){soType=e.target.value;soFilter='';renderStaffOrders()});
 $('soTabs').addEventListener('click',function(e){
   const b=e.target.closest('button[data-st]');if(!b)return;
   soType=b.getAttribute('data-st');soFilter='placed';renderStaffOrders();
@@ -2360,7 +2400,7 @@ async function setOrderStatus(o,ns){
     notifyCustomer(o,'Status: '+statText(o,ns));
   }
 }
-$('soList').addEventListener('click',async function(e){
+async function soClick(e){
   const b=e.target.closest('[data-oa]');if(!b||!canAdd())return;
   const card=b.closest('.ocard'),id=card.getAttribute('data-id'),o=ordersAll.find(function(x){return x.id===id});if(!o)return;
   const a=b.getAttribute('data-oa');
@@ -2378,7 +2418,8 @@ $('soList').addEventListener('click',async function(e){
     if(await ordUpdate(id,{extraCharge:(Number(o.extraCharge)||0)+amt,extraNote:(o.extraNote?o.extraNote+'; ':'')+line}))notifyCustomer(o,'Extra charge '+money(amt)+' added'+(note?' ('+note+')':'')+'.');
   }
   else if(a==='note')await ordUpdate(id,{staffNote:card.querySelector('.osn').value.trim()});
-});
+}
+$('soList').addEventListener('click',soClick);$('ovBody').addEventListener('click',soClick);
 
 
 /* ---------- Product orders (cash on delivery) ---------- */
@@ -3488,9 +3529,12 @@ function renderDash(){
   if(!dTab)dTab='new';
   const keys=[];for(let i=89;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);keys.push(eIso(d))}
   const count={},sum={};ordersAll.forEach(function(o){if(o.status==='cancelled')return;const k=eIso(new Date(o.createdAt||0));count[k]=(count[k]||0)+1;sum[k]=(sum[k]||0)+grand(o)});
-  $('dCharts').innerHTML=dChart('Order',keys.map(function(k){return count[k]||0}),String)+dChart('Sell',keys.map(function(k){return sum[k]||0}),money);
+  $('dCharts').innerHTML=dChart('Order',keys.map(function(k){return count[k]||0}),String);
+  const num=function(s){return ordersAll.filter(function(o){return s.indexOf(o.status)>=0}).length},today=eIso(new Date()),all=ordersAll.length||1;
+  const done=num(['delivered','receive','archived']),gone=num(['cancelled']),late=ordersAll.filter(function(o){return o.dateTo&&o.dateTo<today&&['delivered','receive','archived','cancelled'].indexOf(o.status)<0}).length;
+  $('dBoxes').innerHTML='<div class="boards">'+[['new','New Orders',['placed']],['prep','Preparing',['collection','crafting','processing']],['deliv','On delivery',['ondelivery']],['rev','Revise',['receive']]].map(function(x){return '<button type="button" data-d="'+x[0]+'"><b>'+num(x[2])+'</b><span>'+x[1]+'</span></button>'}).join('')+'</div><small>All time</small><div class="totals">'+[[done,'Completed'],[gone,'Cancelled'],[late,'Expired']].map(function(x){const p=Math.round(x[0]/all*100);return '<div><b>'+x[0]+'</b> '+p+'%<br>'+x[1]+'<i style="width:'+p+'%"></i></div>'}).join('')+'</div>';
   $('dTabs').innerHTML=[['new','New'],['prep','Preparing'],['hold','Hold'],['col','Collection']].map(function(t){return '<button type="button" data-d="'+t[0]+'" aria-pressed="'+(t[0]===dTab)+'">'+t[1]+'</button>'}).join('');
-  const want={new:['placed'],prep:['collection','crafting','processing'],hold:['issues'],col:['collection','processing']}[dTab];
+  const want={new:['placed'],prep:['collection','crafting','processing'],hold:['issues'],col:['collection','processing'],deliv:['ondelivery'],rev:['receive']}[dTab];
   const list=ordersAll.filter(function(o){return want.indexOf(o.status)>=0});
   let out='';
   $('dFilters').hidden=dTab!=='col';
@@ -3505,8 +3549,8 @@ function renderDash(){
       out+='<button type="button" class="dcard" data-o="'+esc(o.id)+'" data-n="'+n+'"><span><b>'+esc(o.customerName||'Customer')+'</b><em>'+esc(fmtDate(o.createdAt))+'</em>'+(it.pstat?'<em>'+esc(it.pstat)+'</em>':'')+'</span>'+dItemHtml(it)+'</button>';
     })});
   }else{
-    out=list.map(function(o){const it=(o.items||[])[0]||{},more=(o.items||[]).length-1;
-      return '<tr><td>'+dPic('',o.customerName||'Customer')+esc(o.customerName||'Customer')+'</td><td>'+dPic(it.pic||draftLookup(it).photo,it.name)+esc(it.name||'–')+(more>0?' +'+more:'')+'</td><td>'+money(grand(o))+'</td><td><span class="ostat s-'+esc(normStatus(o))+'">'+esc(stageLabel(normStatus(o)))+'</span></td></tr>'}).join('');
+    out=list.map(function(o){
+      return '<tr><td>'+dPic('',o.customerName||'Customer')+esc(o.customerName||'Customer')+'</td><td><img class="dav" src="logo.png" alt="">Oparanno</td><td>'+money(grand(o))+'</td><td><span class="ostat s-'+esc(normStatus(o))+'">'+esc(stageLabel(normStatus(o)))+'</span></td></tr>'}).join('');
     out='<div class="dwrap"><table><thead><tr><th>Customer</th><th>Store</th><th>Price</th><th>Status</th></tr></thead><tbody>'+(out||'<tr><td colspan="4">Nothing else</td></tr>')+'</tbody></table></div>';
   }
   $('dList').innerHTML=out||'<p class="hint">No orders here.</p>';
@@ -3517,15 +3561,28 @@ function dItemHtml(it){const p=it.pic||draftLookup(it).photo;
 function dChart(name,v,f){
   return '<div class="dbox"><span>'+name+', last 90 days</span><b>'+esc(f(v.reduce(function(n,x){return n+x},0)))+'</b>'+candles(v,name+', last 90 days',70)+'</div>';
 }
-// candle graph: up is green, down is red; several days share a candle on long ranges
+// area graph: rises are green, falls are red, with a soft glow under the line
+let gSeq=0;
 function candles(v,label,height){
   if(!v.length)return '<p class="hint">Nothing else</p>';
-  const size=Math.max(1,Math.ceil(v.length/30)),g=[];
-  for(let i=0;i<v.length;i+=size){const s=v.slice(i,i+size),o=i?v[i-1]:s[0];g.push([o,s[s.length-1],Math.max.apply(null,[o].concat(s)),Math.min.apply(null,[o].concat(s))])}
-  const max=Math.max.apply(null,[1].concat(g.map(function(c){return c[2]}))),w=320/g.length,y=function(n){return 105-n/max*100};
-  return '<svg viewBox="0 0 320 110" preserveAspectRatio="none" style="width:100%;height:'+height+'px;display:block;background:#fff;border:1px solid var(--line);box-sizing:border-box;border-radius:10px" role="img" aria-label="'+esc(label)+'">'+g.map(function(c,i){
-    const k=c[1]>=c[0]?'#0ecb81':'#f6465d',x=i*w+w/2,bw=Math.min(w*.65,14);
-    return '<path d="M'+x+' '+y(c[2])+'V'+y(c[3])+'" stroke="'+k+'"/><rect x="'+(x-bw/2)+'" y="'+y(Math.max(c[0],c[1]))+'" width="'+bw+'" height="'+Math.max(1,Math.abs(y(c[0])-y(c[1])))+'" fill="'+k+'"/>'}).join('')+'</svg>';
+  if(v.length===1)v=[0,v[0]];
+  const money_=!/^Order/.test(label),levels=(money_?[0,1000,2000,4000,8000,16000,32000,50000]:[0,1,2,4,8,16,32,50]).slice();
+  const max=Math.max.apply(null,v);while(levels[levels.length-1]<max)levels.push(levels[levels.length-1]*2);
+  let top=3;while(levels[top]<max)top++;
+  const use=levels.slice(0,top+1),H=200;
+  const y=function(n){let k=1;while(k<use.length-1&&use[k]<n)k++;return H-((k-1)+(n-use[k-1])/(use[k]-use[k-1]))*H/(use.length-1)};
+  const x=function(i){return i*320/(v.length-1)};
+  const id='g'+(++gSeq);
+  let s='<defs>'+[['u','#0a8a2a'],['d','#e0453a']].map(function(c){return '<linearGradient id="'+id+c[0]+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="'+H+'"><stop offset="0" stop-color="'+c[1]+'" stop-opacity=".35"/><stop offset="1" stop-color="'+c[1]+'" stop-opacity=".03"/></linearGradient>'}).join('')+'</defs>';
+  use.forEach(function(l){s+='<line x1="0" x2="320" y1="'+y(l)+'" y2="'+y(l)+'" stroke="#e8e8e8" vector-effect="non-scaling-stroke"/>'});
+  let dir='u';
+  for(let i=1;i<v.length;i++){
+    if(v[i]!==v[i-1])dir=v[i]>v[i-1]?'u':'d';
+    const p=x(i-1)+' '+y(v[i-1]),q=x(i)+' '+y(v[i]);
+    s+='<path d="M'+p+'L'+q+'L'+x(i)+' '+H+'L'+x(i-1)+' '+H+'Z" fill="url(#'+id+dir+')"/><path d="M'+p+'L'+q+'" fill="none" stroke="'+(dir==='u'?'#0a8a2a':'#e0453a')+'" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  }
+  const tall=Math.max(height,150);
+  return '<div class="gwrap"><div class="gaxis" style="height:'+tall+'px">'+use.slice().reverse().map(function(l){return '<span>'+l.toLocaleString('en-IN')+'</span>'}).join('')+'</div><svg viewBox="0 -4 320 '+(H+8)+'" preserveAspectRatio="none" style="height:'+tall+'px" role="img" aria-label="'+esc(label)+'">'+s+'</svg></div>';
 }
 function dOpen(){
   const o=ordersAll.find(function(x){return x.id===dCur.id}),it=o&&(o.items||[])[dCur.n];if(!it)return;
@@ -3543,6 +3600,7 @@ $('dCust').addEventListener('change',function(){dName=$('dCust').value;renderDas
 $('dFilters').addEventListener('click',function(e){const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-u'))dUrg=!dUrg;else dFlt=dFlt===b.dataset.f?'':b.dataset.f;
   $('dFilters').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x.hasAttribute('data-u')?!!dUrg:x.dataset.f===dFlt))});renderDash()});
+$('dBoxes').addEventListener('click',function(e){const b=e.target.closest('[data-d]');if(b){dTab=b.dataset.d;renderDash();$('dTabs').scrollIntoView()}});
 $('dTabs').addEventListener('click',function(e){const b=e.target.closest('[data-d]');if(b){dTab=b.dataset.d;renderDash()}});
 $('dList').addEventListener('click',function(e){const b=e.target.closest('[data-o]');if(!b)return;dCur={id:b.dataset.o,n:Number(b.dataset.n)};dOpen();const o=ordersAll.find(function(x){return x.id===dCur.id});$('dNote').value=o.items[dCur.n].pnote||'';$('dMsg').textContent='';$('dSheet').showModal()});
 $('dSts').addEventListener('click',function(e){const b=e.target.closest('[data-s]');if(b)dPatch({pstat:b.dataset.s})});
@@ -3556,6 +3614,7 @@ $('bnav').addEventListener('click',function(e){if(e.target.closest('[data-bn="en
 
 /* one header on every page: compact on the dashboard and inside panels */
 function hdrSync(){
+  document.body.classList.toggle('isstaff',role==='owner'||role==='staff');
   if(dashWanted()===$('dash').hidden)renderDash();
   const nav=$('bnav').offsetHeight;document.documentElement.style.setProperty('--navh',nav+'px');document.body.classList.toggle('hasnav',nav>0);
   const b=$('brand'),on=!b.hidden&&!$('app').hidden;
@@ -3689,6 +3748,16 @@ $('eCols').addEventListener('change',function(e){
   f[i.dataset.k]=i.value;if(f.from&&f.to&&f.from>f.to)f[i.dataset.k==='from'?'to':'from']=i.value;eFocus=i.dataset.t;renderEntry();
 });
 document.addEventListener('click',function(e){if(eMenu&&!e.composedPath().some(function(n){return n.id==='eCols'})){eMenu=null;renderEntry()}});
+
+/* Materials toolbar and the current tab in the bottom bar */
+$('mAdd').addEventListener('click',function(){$('matAdd').click()});
+$('mFind').addEventListener('click',function(){$('mBar').hidden=!$('mBar').hidden;if(!$('mBar').hidden)$('mQ').focus()});
+$('mQ').addEventListener('input',function(){$('q').value=$('mQ').value;$('q').dispatchEvent(new Event('input',{bubbles:true}))});
+$('mCam').addEventListener('click',function(){$('camBtn').click()});
+$('matBack').addEventListener('click',function(){$('mBar').hidden=true;$('mQ').value=''});
+function navMark(k){document.querySelectorAll('#bnav [data-bn]').forEach(function(b){b.classList.toggle('act',b.dataset.bn===k)})}
+$('bnav').addEventListener('click',function(e){const b=e.target.closest('[data-bn]');if(b){navMark(b.dataset.bn);$('mBar').hidden=true;$('mQ').value=''}},true);
+navMark('home');
 function syncNavH(){var n=document.getElementById('bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
 </script>

@@ -682,3 +682,30 @@ body.hasnav .npanel{bottom:var(--navh,0px)}
 .dwrap tbody tr,.etr:not(.eth),.rrow,.rcard,.pmb{background:color-mix(in srgb,var(--bg),#000 6%)}
 .dwrap th,.eth{background:color-mix(in srgb,var(--bg),#000 11%)}
 .etr,.rrow{padding-left:6px;padding-right:6px}
+
+/* staff pages have no website footer; the Materials menu has no search */
+body.isstaff #foot{display:none!important}
+body:not(.matmode):has(#matpage:not([hidden])) #brand :is(.hsearch,.bsearch){display:none!important}
+/* area graph */
+.gwrap{display:flex;gap:6px;background:#fff;border-radius:10px;padding:10px 8px;color:#666}
+.gaxis{display:flex;flex-direction:column;justify-content:space-between;text-align:right;font-size:.7rem;line-height:1}
+.gwrap svg{flex:1;min-width:0;width:100%;display:block}.dbox .gwrap svg{height:150px}
+
+/* header, bottom bar, Process, order page */
+body.slim #menuBtn{display:inline-flex!important}
+#bnav button.act{background:#7d0011;border-radius:14px}#bnav [data-bn=process] .bn{display:none!important}
+#pm:has(#pmOrders:not([hidden])) .nhead{display:none}
+body:has(#matpage:not([hidden])) #brand :is(.hsearch,.bsearch){display:none!important}
+#mBar:not([hidden]){display:flex;gap:6px;margin-top:8px}#mQ{flex:1;min-width:0}
+#soTabs{justify-content:flex-end}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.boards button,.totals>div,.mini{background:color-mix(in srgb,var(--bg),#000 6%);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:14px}
+.boards b{display:block;font-size:2rem}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.totals>div{padding:10px;font-size:.8rem}.totals b{font-size:1.2rem}.totals i{display:block;height:4px;margin-top:6px;background:#C20019}
+.mini{display:block;width:100%;text-align:left;margin-bottom:8px;font-weight:400}.mini>span{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#oview{overflow-y:auto}#ovBody{padding:12px;max-width:640px;margin:auto}
+.ovr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}.grow{flex:1;min-width:0}
+.marks,.slide{display:block;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px}.marks label{display:block;padding:6px}.slide input{width:100%;accent-color:#14a44d}
+.pics{display:flex;gap:10px;overflow-x:auto;padding:8px 0;margin-bottom:12px}.pics figure{position:relative;margin:0;flex:none}.pics img,.pics .up{width:130px;height:130px;object-fit:cover;border-radius:14px}
+.pics figure button{position:absolute;top:2px;right:2px}.pics .up{flex:none;display:grid;place-items:center;border:1px dashed var(--line)}
+.tabs button{flex:1}.tabs button[aria-pressed=true]{background:#C20019;color:#fff}.item img{width:64px;height:64px;object-fit:cover;border-radius:10px}
