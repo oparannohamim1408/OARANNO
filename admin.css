@@ -709,3 +709,19 @@ body:has(#matpage:not([hidden])) #brand :is(.hsearch,.bsearch){display:none!impo
 .pics{display:flex;gap:10px;overflow-x:auto;padding:8px 0;margin-bottom:12px}.pics figure{position:relative;margin:0;flex:none}.pics img,.pics .up{width:130px;height:130px;object-fit:cover;border-radius:14px}
 .pics figure button{position:absolute;top:2px;right:2px}.pics .up{flex:none;display:grid;place-items:center;border:1px dashed var(--line)}
 .tabs button{flex:1}.tabs button[aria-pressed=true]{background:#C20019;color:#fff}.item img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+/* the order page opens above the Process panel; invoice and customer open above it */
+#oview.npanel{z-index:66}
+#invoice.npanel{z-index:68}
+#ovBody{width:100%;box-sizing:border-box;flex:none}
+/* no footer at all for owner and staff */
+body.isstaff #infoLinks,body.isstaff #foot{display:none!important}
+/* Boards, board name and the Curation list share one line */
+#pmOrders:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;align-content:flex-start}
+#pmOrders #soChips{order:1;flex:1;min-width:0;margin:0;align-items:center}
+#pmOrders #soTabs{order:2;margin:0 0 0 auto}
+#pmOrders #soList{order:3;width:100%;margin-top:10px}
+
+/* Me: no title bar, no sign out for owner and staff; Process: "<" beside the list */
+body.isstaff #mepanel .nhead,body.isstaff #meBody [data-me="signout"]{display:none!important}
+#pmOrders #soChips{flex:none}
+#pmOrders #soTabs{margin:0}

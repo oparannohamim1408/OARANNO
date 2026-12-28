@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OPARANNO">
-<link rel="stylesheet" href="admin.css?v=4">
+<link rel="stylesheet" href="admin.css?v=7">
 </head>
 <body>
 
@@ -1721,6 +1721,7 @@ function draftCount(){return draft.reduce(function(n,i){return n+(Number(i.qty)|
 function setBadge(id,n){const b=$(id);b.hidden=!n;b.textContent=n>99?'99+':String(n)}
 function menuSync(){
   const staffish=role==='owner'||role==='staff';
+  document.body.classList.toggle('isstaff',staffish);
   renderDash();
   const cu=!!user&&!staffish;
   if(role!=='owner'&&!$('team').hidden)closeTeam();
@@ -2325,7 +2326,7 @@ function renderStaffOrders(){
   const mine=ordersAll.filter(function(o){return oType(o)===soType}),keys=soStatuses(soType).concat(['cancelled']);
   if(keys.indexOf(soFilter)<0)soFilter='';
   $('soTabs').innerHTML='<select id="soKind" aria-label="Order type"><option value="gift"'+(soType==='gift'?' selected':'')+'>Curation</option><option value="product"'+(soType==='product'?' selected':'')+'>Normal</option></select>';
-  $('soChips').innerHTML=soFilter?'<button type="button" data-so="">← Boards</button><b>'+esc(stageLabel(soFilter))+'</b>':'';
+  $('soChips').innerHTML=soFilter?'<button type="button" data-so="" aria-label="Back">&lt;</button>':'';
   $('soList').innerHTML=soFilter?(mine.filter(function(o){return normStatus(o)===soFilter}).map(miniCard).join('')||'<p class="hint">Nothing else</p>')
     :'<div class="boards">'+keys.map(function(k){return '<button type="button" data-board="'+k+'"><b>'+String(mine.filter(function(o){return normStatus(o)===k}).length).padStart(2,'0')+'</b><span>'+esc(stageLabel(k))+'</span></button>'}).join('')+'</div>';
   if(ovId&&!$('oview').hidden)ovDraw();
@@ -3324,8 +3325,9 @@ $('infoLinks').addEventListener('click',function(e){
 });
 function meExtras(){
   const b=function(a){return '<button type="button" class="pmb" data-info="'+a+'"><span>'+esc(INFO_TITLE[a][0])+'</span><i>›</i></button>'};
-  let h='<h3 style="margin:18px 0 6px;font-size:1rem">About & policies</h3>'+INFO_ME.map(b).join('');
-  h+='<h3 style="margin:18px 0 6px;font-size:1rem">Language</h3><div class="langrow" data-notr><button type="button" data-lang="en" class="'+(LANG==='en'?'on':'')+'">English</button><button type="button" data-lang="bn" class="'+(LANG==='bn'?'on':'')+'">বাংলা</button></div>';
+  let h='';
+  if(role!=='owner'&&role!=='staff')h+='<h3 style="margin:18px 0 6px;font-size:1rem">About & policies</h3>'+INFO_ME.map(b).join('');
+  if(role!=='owner'&&role!=='staff')h+='<h3 style="margin:18px 0 6px;font-size:1rem">Language</h3><div class="langrow" data-notr><button type="button" data-lang="en" class="'+(LANG==='en'?'on':'')+'">English</button><button type="button" data-lang="bn" class="'+(LANG==='bn'?'on':'')+'">বাংলা</button></div>';
   if(role==='owner')h+='<button type="button" class="pmb" data-me="report"><span>Report<small>Sales, profit, dues, top products</small></span><i>›</i></button>';
   if(role==='owner')h+='<button type="button" class="pmb" data-me="infoedit"><span>Edit info pages<small>Owner only</small></span><i>›</i></button>';
   return h;
