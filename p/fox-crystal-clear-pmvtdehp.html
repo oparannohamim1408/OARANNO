@@ -25,7 +25,7 @@
 <meta content="OPARANNO" name="apple-mobile-web-app-title"/>
 <link rel="canonical" href="https://oparannohamim1408.github.io/OARANNO/p/fox-crystal-clear-pmvtdehp.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Fox crystal clear","description":"Buy Fox crystal clear online from OPARANNO in Dhaka. Price ৳450. Order on WhatsApp or online.","image":["https://oparannohamim1408.github.io/OARANNO/p/img/fox-crystal-clear-pmvtdehp.jpg"],"sku":"pmvtdehp7kikn","offers":{"@type":"Offer","url":"https://oparannohamim1408.github.io/OARANNO/p/fox-crystal-clear-pmvtdehp.html","priceCurrency":"BDT","price":"450","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","seller":{"@type":"Organization","name":"OPARANNO"}}}</script>
-<link rel="stylesheet" href="index.css?v=4">
+<link rel="stylesheet" href="index.css?v=5">
 <meta content="450" property="product:price:amount"/>
 <meta content="BDT" property="product:price:currency"/>
 <script>window.OPR_PRODUCT="pmvtdehp7kikn";</script>
@@ -236,7 +236,7 @@
 </div>
 <div class="nbody">
 <div id="oSend">
-<p class="hint">Who is this gift for?</p>
+<p class="hint" id="oAsk">Who is this gift for?</p>
 <button class="pmb" data-os="me" type="button"><span>Send to me<small>Use my name, number and address</small></span><i>›</i></button>
 <button class="pmb" data-os="rel" type="button"><span>Send to relative<small>Enter the receiver’s details</small></span><i>›</i></button>
 <button class="pmb" data-os="fav" type="button"><span>Send to favourite<small>Pick someone from your favourites</small></span><i>›</i></button>
@@ -260,6 +260,14 @@
 <label for="oArea">Area or district</label><input id="oArea" list="areaList" autocomplete="off" maxlength="40" placeholder="e.g. Uttara, Bhola"><datalist id="areaList"><option value="Mohammadpur"><option value="Uttara"><option value="Badda"><option value="Mohakhali"><option value="Gulshan"><option value="Banani"><option value="Dhanmondi"><option value="Mirpur"><option value="Bashundhara"><option value="Khilgaon"><option value="Rampura"><option value="Motijheel"><option value="Old Dhaka"><option value="Jatrabari"><option value="Gazipur"><option value="Narayanganj"><option value="Savar"><option value="Chattogram"><option value="Sylhet"><option value="Rajshahi"><option value="Khulna"><option value="Barishal"><option value="Rangpur"><option value="Mymensingh"><option value="Cumilla"><option value="Bogura"><option value="Jashore"><option value="Bhola"><option value="Jamalpur"><option value="Noakhali"><option value="Feni"><option value="Tangail"><option value="Faridpur"><option value="Cox's Bazar"></datalist>
 <label for="oStyle">Gift style</label>
 <select id="oStyle" style="width:100%"><option value="regular">Regular</option><option value="surprise">Surprise (the receiver should not know before delivery)</option></select>
+<label for="oOcD">Occasion date (optional)</label><input id="oOcD" type="date">
+<label for="oCall">Should we call you?</label><select id="oCall" style="width:100%"><option value="Yes">Yes</option><option value="No">No</option></select><div id="oCallW">
+<label for="oCallP">Phone number to call</label><input id="oCallP" inputmode="tel">
+<label for="oCallT">Preferred time (optional)</label><select id="oCallT" style="width:100%"><option value="">Choose…</option><option value="Morning">Morning</option><option value="Afternoon">Afternoon</option><option value="Evening">Evening</option></select></div>
+<label for="oBud">Budget (optional)</label><input id="oBud" type="number" inputmode="numeric" min="0">
+<label for="oAg1">Age from (optional)</label><input id="oAg1" type="number" inputmode="numeric" min="0" max="120">
+<label for="oAg2">Age to (optional)</label><input id="oAg2" type="number" inputmode="numeric" min="0" max="120">
+<label for="oChg">Would you like to make changes later?</label><select id="oChg" style="width:100%"><option value="No">No</option><option value="Yes">Yes</option></select>
 <label for="oDel">Delivery type</label>
 <select id="oDel" style="width:100%"></select>
 <div hidden="" id="oZoneW">
@@ -271,9 +279,9 @@
 </div>
 <div hidden="" id="oPay">
 <div id="oSum"></div>
-<h4 style="margin:16px 0 6px">Gift curation rules</h4>
+<div id="oRulesW"><h4 style="margin:16px 0 6px">Gift curation rules</h4>
 <ol id="oRules" style="padding-left:20px;margin:0 0 10px;line-height:1.6"></ol>
-<label class="pmtog"><input id="oAgree" type="checkbox"/> আমি রুলসগুলো পড়েছি এবং সম্মত</label>
+<label class="pmtog"><input id="oAgree" type="checkbox"/> আমি রুলসগুলো পড়েছি এবং সম্মত</label></div>
 <div hidden id="oPayW"></div><label for="oPromo">Promo code</label>
 <div class="promo"><input id="oPromo" autocomplete="off" autocapitalize="characters"><button type="button" class="ghost" id="oPromoBtn">Apply</button></div>
 <div class="msg" id="oPromoMsg" role="status"></div>
@@ -291,7 +299,7 @@
 <div class="nact"><button class="ghost" id="oB3" type="button">Back</button><button id="oPlace" type="button">Confirm order</button></div></div>
 <div hidden="" id="oDone">
 <h3 style="margin:0 0 6px">Order placed</h3>
-<p class="hint">Thank you! We will check your payment and start processing your gift. You can follow it in My Orders.</p>
+<p class="hint">Thank you! We will check your payment and start processing your order. You can follow it in My Orders.</p>
 <div class="nact"><button id="oHome" type="button">Back to home</button><button id="oWa" type="button">Send order details on WhatsApp</button><button id="oToOrders" type="button">My Orders</button><button class="ghost" id="oClose" type="button">Close</button></div>
 </div>
 </div>
@@ -354,6 +362,12 @@
 <button class="pmb" id="dcGift" type="button"><span>Gift draft<small>Keep it for a gift order</small></span><i>›</i></button>
 <button class="pmb" id="dcNormal" type="button"><span>Draft<small>Keep it to order later with other products</small></span><i>›</i></button>
 <div class="nact"><button class="ghost" id="dcCancel" type="button">Cancel</button></div>
+</div></div>
+<div class="gmodal" hidden id="cust"><div>
+<h3 id="cuTitle" style="margin:0 0 10px"></h3><div id="cuPics" class="cupics"></div>
+<div id="cuTextW"><label for="cuText">Your text</label><textarea id="cuText" maxlength="300" style="min-height:80px"></textarea></div>
+<div id="cuStars"></div><div class="msg" id="cuMsg" role="status"></div>
+<div class="nact"><button class="ghost" id="cuCancel" type="button">Cancel</button><button id="cuSave" type="button">Save</button></div>
 </div></div>
 <div class="gmodal" hidden="" id="pchoice"><div>
 <h3 id="pcTitle" style="margin:0 0 10px"></h3>
@@ -532,6 +546,7 @@ function catOk(p) {
 }
 var WA_NUMBER = "8801342054583";
 function askLink(p, out) {
+  return "";
   var msg = out ? "Hello! I would like to ask when this will be available again: " + p.name + " (Price: " + money(p.retail) + ")." : "Hello! I would like to ask about: " + p.name + " (Price: " + money(p.retail) + "). Is it available?";
   return '<a class="askbtn" href="https://wa.me/' + WA_NUMBER + "?text=" + encodeURIComponent(msg) + '" target="_blank" rel="noopener noreferrer" aria-label="Ask about ' + esc(p.name) + ' on WhatsApp" title="Ask on WhatsApp">' + ICON.wa + "</a>";
 }
@@ -1100,7 +1115,7 @@ function hideGSheet() {
 }
 function openGSheet(it, direct) {
   gsItem = it, gsQty = 1, gsDirect = !!direct;
-  let needText = it.custom === "text" || it.custom === "textpic", needPic = it.custom === "pic" || it.custom === "textpic";
+  let needText = false, needPic = false;
   $("gsBody").innerHTML = '<div style="height:220px;background:#E8EBF2;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:10px">' + gImg(it) + '</div><div style="font-weight:700;font-size:1.1rem">' + esc(it.name) + '</div><div style="font-weight:700;margin:4px 0 8px">' + gPrice(it) + "</div>" + (it.desc ? '<p style="white-space:pre-wrap;margin:0 0 10px">' + esc(it.desc) + "</p>" : "") + (it.parts && it.parts.length ? '<p style="margin:0 0 10px"><b>Includes</b><br>' + it.parts.map(esc).join("<br>") + "</p>" : "") + (needText ? '<label for="gsText">Your text</label><textarea id="gsText" style="min-height:70px" placeholder="What should be written?"></textarea>' : "") + (needPic ? '<label for="gsPic" style="margin-top:8px">Picture link</label><input id="gsPic" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste a link to your picture"><p class="hint">Upload your picture to Google Drive or any site, then paste its link here. You can also send it to us on WhatsApp.</p>' : "") + '<div class="gq"><button type="button" data-gs="minus" aria-label="Less">−</button><b id="gsQ">1</b><button type="button" data-gs="plus" aria-label="More">+</button></div><div class="msg" id="gsMsg" role="status"></div>' + (direct ? '<p class="hint">Gift order for this product. A 7% curation charge is added to the total.</p>' : "") + '<div class="nact"><button type="button" data-gs="add"' + (it.out ? " disabled" : "") + ">" + (it.out ? "Out of stock" : direct ? "Continue to gift order" : "Add to gift draft") + '</button><button type="button" class="ghost" data-gs="close">Close</button></div>', $("gsheet").hidden = !1;
 }
 $("gsheet").addEventListener("click", function(e) {
@@ -1217,12 +1232,8 @@ function openCartOrder(){
   if(!user){showGPop("golog");return}
   if(!cust){openAcct("new");return}
   var l=cartLines();if(!l.length)return;
-  poCart=l;poItem=l[0].p;poQty=1;promoObj=null;poMethod="cod";
-  $("poSum").innerHTML=l.map(function(c){return '<div class="mgrow">'+(c.p.photo?'<img src="'+esc(c.p.photo)+'" alt="">':'<div class="nico">🛍</div>')+'<div class="nmeta"><b>'+esc(c.p.name)+' × '+c.qty+'</b><small>'+esc(money(giftPrice(c.p)*c.qty))+'</small></div></div>'}).join("");
-  $("poN").value=cust.name||"";$("poP").value=cust.phone||"";$("poA").value=cust.address||"";
-  fillAddrSel("poAddrSel","poA",true,"poAddrW");
-  $("poPromo").value="";$("poPromoMsg").textContent="";$("poTx").value="";poMsg("");
-  $("poForm").hidden=false;$("poDone").hidden=true;poUpdate();$("porder").hidden=false;syncOverflow();
+  openOrder(l.map(function(c){return{k:"c"+c.p.id,type:"product",id:c.p.id,name:c.p.name,price:giftPrice(c.p),qty:c.qty,text:"",pic:""}}),"product");
+  ordState.cart=true;
 }
 $("dcOrder").addEventListener("click",openCartOrder);
 $("pdAddDraft").addEventListener("click",function(){if(!pdItem)return;$("dcGift").hidden=!!pdItem.hideGift;$("dchoice").hidden=false});
@@ -1332,7 +1343,7 @@ function oShow(v) {
 function ordList() {
   return ordState && ordState.items || draft;
 }
-function openOrder(items2) {
+function openOrder(items2, kind) {
  promoObj = null, $("oPromo").value = "", $("oPromoMsg").textContent = "";
   if (!user) return;
   let list = Array.isArray(items2) ? items2 : null;
@@ -1344,7 +1355,7 @@ function openOrder(items2) {
     closeMyGift(), openAcct("new");
     return;
   }
-  ordState = { view: "send", to: "me", payType: "full", method: "bkash", busy: !1, items: list }, $("oAgree").checked = !1, $("oPayW").hidden = !0, $("oTx").value = "", $("oDel").innerHTML = '<option value="">Choose delivery type</option>' + Object.keys(DELIVERY).map(function(k) {
+  ordState = { view: "send", to: "me", payType: "full", method: "bkash", busy: !1, kind: kind === "product" ? "product" : "gift", fromDraft: !list, items: (list || draft).map(function(x) { return Object.assign({}, x, { custText: "", custPics: [] }) }) }, startCraftPub(), coReset(), $("oAgree").checked = !1, $("oPayW").hidden = !0, $("oTx").value = "", $("oDel").innerHTML = '<option value="">Choose delivery type</option>' + Object.keys(DELIVERY).map(function(k) {
     let d = DELIVERY[k];
     return '<option value="' + k + '">' + d.label + " (" + d.days + ") – " + (k === "cheapest" ? money(d.inside) + " Dhaka / " + money(d.outside) + " outside" : money(d.charge)) + "</option>";
   }).join(""), $("oF").min = dateToday(), $("oT").min = dateToday(), oMsg("oMsg1", ""), oMsg("oMsg2", ""), $("oFavW").hidden = !0, oShow("send"), $("order").hidden = !1, syncOverflow();
@@ -1390,25 +1401,35 @@ function orderTotals() {
   ordList().forEach(function(it) {
     items2 += draftLookup(it).price * (Number(it.qty) || 0);
   });
-  let f = ordState.form || {}, del = delivCharge(f.delivery, f.zone), cur2 = Math.round(items2 * 0.07), off = promoOff(items2);
+  let f = ordState.form || {}, del = delivCharge(f.delivery, f.zone), cur2 = ordState.kind === "product" ? 90 * ordList().reduce(function(n, i) { return n + (Number(i.qty) || 0) }, 0) : Math.round(items2 * 0.07), off = promoOff(items2);
  return { items: Math.round(items2 * 100) / 100, curation: cur2, delivery: del, off, total: Math.round((items2 + cur2 + del - off) * 100) / 100 };
 }
+function coCod() { return ordState.method === "cod" && ordState.to === "me" }
 function payAmount() {
-  let t = orderTotals().total;
-  return ordState.payType === "half" ? Math.ceil(t / 2) : t;
+  let t = orderTotals();
+  if (coCod()) return ordList().some(function(i) { var n = coNeed(i); return n.pics || n.text }) ? Math.ceil(t.total / 2) : t.delivery;
+  return ordState.kind === "gift" && ordState.payType === "half" ? Math.ceil(t.total / 2) : t.total;
 }
 function renderPay() {
-  let t = orderTotals(), f = ordState.form;
-  $("oSum").innerHTML = '<div class="ocard">' + ordList().map(function(i) {
-    let lk = draftLookup(i);
-    return '<div class="ol">' + esc(i.name) + " × " + esc(i.qty) + " <small>(" + esc(money(lk.price * (Number(i.qty) || 0))) + ")</small>" + (i.text ? "<br><small>Text: " + esc(i.text) + "</small>" : "") + (i.pic ? "<br><small>Picture: " + esc(i.pic) + "</small>" : "") + "</div>";
-  }).join("") + '<hr><div class="ol">Items total: <b>' + esc(money(t.items)) + "</b></div>" + (t.curation > 0 ? '<div class="ol">Curation charge (7%): <b>' + esc(money(t.curation)) + "</b></div>" : "") + '<div class="ol">Delivery (' + esc(delivLabel({ deliveryType: f.delivery, deliveryZone: f.delivery === "cheapest" ? f.zone : "" })) + "): <b>" + esc(money(t.delivery)) + '</b></div>' + (t.off ? '<div class="ol">Promo (' + esc(promoObj.code) + '): −' + esc(money(t.off)) + "</div>" : "") + '<div class="ol" style="font-size:1.05rem">Total: <b>' + esc(money(t.total)) + '</b></div><hr><div class="ol"><small>To: ' + esc(f.name) + ", " + esc(f.phone) + "<br>" + esc(f.address) + "<br>" + esc(f.occasion) + " · needed " + esc(fmtDay(f.from)) + " to " + esc(fmtDay(f.to)) + "</small>" + (f.style === "surprise" ? "<br><b>Surprise gift</b>" : "") + "</div></div>", $("oRules").innerHTML = ORDER_RULES.map(function(r) {
-    return "<li>" + esc(r) + "</li>";
-  }).join(""), renderPayChoices();
+  let t = orderTotals(), f = ordState.form, gift = ordState.kind === "gift", row = function(a, b) { return '<div class="ol">' + a + " <b>" + b + "</b></div>" };
+  $("oSum").innerHTML = '<div class="ocard">' + ordList().map(function(i, n) {
+    let lk = draftLookup(i), need = coNeed(i), done = coDone(i);
+    let x = '<div class="citem">' + (lk.photo ? '<img class="othumb" src="' + esc(lk.photo) + '" alt="">' : '<span class="othumb"></span>') + '<div><b>' + esc(i.name) + "</b><div>" + esc(money(lk.price * (Number(i.qty) || 0))) + "</div>";
+    x += !gift && !ordState.fromDraft ? '<div class="gq"><button type="button" aria-label="Less" data-coq="-1" data-n="' + n + '">−</button><b>' + i.qty + '</b><button type="button" aria-label="More" data-coq="1" data-n="' + n + '">+</button></div>' : "<div>× " + esc(i.qty) + "</div>";
+    if (need.pics || need.text) x += '<button type="button" class="ocust' + (done ? " done" : "") + '" data-co="' + n + '">' + (done ? "✓ Customisation given (change)" : "Customisation required: tap to give") + "</button>";
+    return x + "</div></div>";
+  }).join("") + row("Items total", esc(money(t.items))) + row(gift ? "Curation charge (7%)" : "Curation charge", esc(money(t.curation))) + row("Delivery (" + esc(delivLabel({ deliveryType: f.delivery, deliveryZone: f.delivery === "cheapest" ? f.zone : "" })) + ")", esc(money(t.delivery))) + (t.off ? row("Promo (" + esc(promoObj.code) + ")", "−" + esc(money(t.off))) : "") + row("Total", esc(money(t.total))) + '<hr><div class="ol"><small>To: ' + esc(f.name) + ", " + esc(f.phone) + "<br>" + esc(f.address) + ", " + esc(f.area) + "<br>" + (f.occasion ? esc(f.occasion) + " · " : "") + "needed " + esc(fmtDay(f.from)) + " to " + esc(fmtDay(f.to)) + "</small>" + (f.style === "surprise" ? "<br><b>Surprise order</b>" : "") + "</div></div>";
+  $("oRulesW").hidden = !gift;
+  $("oRules").innerHTML = ORDER_RULES.map(function(r) { return "<li>" + esc(r) + "</li>" }).join(""), renderPayChoices();
 }
 function renderPayChoices() {
   let t = orderTotals().total, half = Math.ceil(t / 2);
-  $("oTypes").innerHTML = '<button type="button" class="pmb' + (ordState.payType === "full" ? " sel" : "") + '" data-ot="full"><span>Full payment<small>' + esc(money(t)) + '</small></span></button><button type="button" class="pmb' + (ordState.payType === "half" ? " sel" : "") + '" data-ot="half"><span>Half payment<small>' + esc(money(half)) + " now, the rest (" + esc(money(t - half)) + ") before dispatch</small></span></button>", $("oMeth").innerHTML = '<button type="button" class="pmb' + (ordState.method === "bkash" ? " sel" : "") + '" data-om="bkash"><span>bKash<small>Send Money</small></span></button>' + (BANK_INFO ? '<button type="button" class="pmb' + (ordState.method === "bank" ? " sel" : "") + '" data-om="bank"><span>Bank transfer<small>Transfer to our bank account</small></span></button>' : ""), $("oBk").hidden = !(ordState.method === "bkash" || ordState.method === "bank"), $("oBkPart").hidden = ordState.method !== "bkash", $("oBankPart").hidden = ordState.method !== "bank", $("oBankInfo").textContent = BANK_INFO, $("oTxL").textContent = ordState.method === "bank" ? "Bank transfer reference" : "bKash Transaction ID", $("oCardHint").hidden = !0, $("oBkNum").textContent = BKASH_NUMBER, $("oBkAmt").textContent = money(payAmount());
+  if (ordState.method === "cod" && ordState.to !== "me") ordState.method = "bkash";
+  let cod = coCod(), pay = ordState.method === "bank" ? "bank" : "bkash";
+  let btn = function(attr, val, on, a, b) { return '<button type="button" class="pmb' + (on ? " sel" : "") + '" ' + attr + '="' + val + '"><span>' + a + "<small>" + b + "</small></span></button>" };
+  $("oTypes").innerHTML = cod ? "" : btn("data-ot", "full", ordState.payType !== "half" || ordState.kind !== "gift", "Full payment", esc(money(t))) + (ordState.kind === "gift" ? btn("data-ot", "half", ordState.payType === "half", "Half payment", esc(money(half)) + " now, the rest (" + esc(money(t - half)) + ") before dispatch") : "");
+  $("oMeth").innerHTML = (ordState.to === "me" ? btn("data-om", "cod", cod, "Cash on delivery", "Pay a part now by bKash, the rest on delivery") : "") + btn("data-om", "bkash", ordState.method === "bkash", "bKash", "Send Money") + (BANK_INFO ? btn("data-om", "bank", ordState.method === "bank", "Bank transfer", "Transfer to our bank account") : "");
+  $("oBk").hidden = !1, $("oBkPart").hidden = pay !== "bkash", $("oBankPart").hidden = pay !== "bank", $("oBankInfo").textContent = BANK_INFO, $("oTxL").textContent = pay === "bank" ? "Bank transfer reference" : "bKash Transaction ID", $("oCardHint").hidden = !0, $("oBkNum").textContent = BKASH_NUMBER, $("oBkAmt").textContent = money(payAmount()) + (cod ? " (rest " + money(t - payAmount()) + " on delivery)" : "");
 }
 $("oBack").addEventListener("click", function() {
   if (ordState.busy) return;
@@ -1447,7 +1468,7 @@ $("oDel").addEventListener("change", function() {
   $("oZoneW").hidden = this.value !== "cheapest";
 });
 $("oNext").addEventListener("click", function() {
- if (!$("oWho").value) {
+ if (ordState.kind === "gift" && !$("oWho").value) {
  oMsg("oMsg1", "Choose who this gift is for.");
  return;
  }
@@ -1460,7 +1481,7 @@ $("oNext").addEventListener("click", function() {
     oMsg("oMsg1", "Enter a valid receiver number.");
     return;
   }
-  if (!f.occasion) {
+  if (ordState.kind === "gift" && !f.occasion) {
     oMsg("oMsg1", "Enter the occasion.");
     return;
   }
@@ -1488,11 +1509,21 @@ $("oNext").addEventListener("click", function() {
     oMsg("oMsg1", "Choose a delivery type.");
     return;
   }
-  ordState.form = f, oMsg("oMsg1", ""), renderPay(), $("oAgree").checked = !1, $("oPayW").hidden = !0, oShow("pay");
+  Object.assign(f, { occasionDate: $("oOcD").value, call: $("oCall").value, callPhone: $("oCall").value === "Yes" ? $("oCallP").value.trim() : "", callTime: $("oCall").value === "Yes" ? $("oCallT").value : "", budget: Number($("oBud").value) || 0, ageFrom: Number($("oAg1").value) || 0, ageTo: Number($("oAg2").value) || 0, changeLater: $("oChg").value });
+  if (f.call === "Yes" && f.callPhone.replace(/\D/g, "").length < 7) {
+    oMsg("oMsg1", "Enter the phone number we should call.");
+    return;
+  }
+  if (f.ageFrom && f.ageTo && f.ageTo < f.ageFrom) {
+    oMsg("oMsg1", "Check the age range.");
+    return;
+  }
+  ordState.form = f, oMsg("oMsg1", ""), renderPay(), $("oAgree").checked = ordState.kind === "product", $("oPayW").hidden = !0, oShow("pay");
 });
 $("oAgree").addEventListener("change", function() {
   $("oPayW").hidden = !this.checked, this.checked && renderPayChoices();
 });
+$("oCall").addEventListener("change", function() { $("oCallW").hidden = this.value !== "Yes" });
 $("oCopy").addEventListener("click", function() {
   try {
     navigator.clipboard.writeText(BKASH_NUMBER), gToast("bKash number copied.");
@@ -1502,7 +1533,11 @@ $("oCopy").addEventListener("click", function() {
 });
 $("oPlace").addEventListener("click", async function() {
   if (ordState.busy || !user || !cust) return;
-  if (!$("oAgree").checked) {
+  if (ordList().some(function(i) { return !coDone(i) })) {
+    oMsg("oMsg2", "Go back and give the customisation first.");
+    return;
+  }
+  if (ordState.kind === "gift" && !$("oAgree").checked) {
     oMsg("oMsg2", "Please agree to the rules first.");
     return;
   }
@@ -1516,7 +1551,8 @@ $("oPlace").addEventListener("click", async function() {
     return;
   }
   let f = ordState.form, t = orderTotals(), now = Date.now(), id = newId(), order = {
-    orderType: "gift",
+    orderType: ordState.kind,
+    occasionDate: f.occasionDate, call: f.call, callPhone: f.callPhone, callTime: f.callTime, budget: f.budget, ageFrom: f.ageFrom, ageTo: f.ageTo, changeLater: f.changeLater,
     uid: user.uid,
     customerName: cust.name || "",
     customerPhone: cust.phone || "",
@@ -1538,15 +1574,15 @@ $("oPlace").addEventListener("click", async function() {
     deliveryZone: f.delivery === "cheapest" ? f.zone : "",
     deliveryCharge: t.delivery,
     items: ordList().map(function(i) {
-      return { type: i.type, id: i.id, name: i.name, price: draftLookup(i).price, qty: Number(i.qty) || 1, text: i.text || "", pic: i.pic || "", parts: i.parts || [] };
+      return { type: i.type, id: i.id, name: i.name, price: draftLookup(i).price, qty: Number(i.qty) || 1, text: i.custText || i.text || "", pic: i.pic || "", pics: i.custPics || [], parts: i.parts || [] };
     }),
     itemsTotal: t.items,
     curationCharge: t.curation,
-    giftMode: ordState.items && !ordState.box ? "single" : "full",
+    giftMode: !ordState.fromDraft && !ordState.box ? "single" : "full",
     total: t.total,
     extraCharge: 0,
     extraNote: "",
-    payType: ordState.payType,
+    payType: coCod() ? "cod" : ordState.kind === "gift" ? ordState.payType : "full",
     payMethod: ordState.method,
     payAmount: payAmount(),
     txnId: tx,
@@ -1558,7 +1594,7 @@ $("oPlace").addEventListener("click", async function() {
   };
   ordState.busy = !0, $("oPlace").disabled = !0, oMsg("oMsg2", "Placing your order…", !0);
   try {
-    if (await setDoc(doc(db, "orders", id), order), notifyTeam("New gift order", (cust.name || "Customer") + " · " + money(t.total), id), lastOrderMsg = orderMsg(order, id), !ordState.items)
+    if (await setDoc(doc(db, "orders", id), order), notifyTeam(ordState.kind === "gift" ? "New gift order" : "New product order", (cust.name || "Customer") + " · " + money(t.total), id), lastOrderMsg = orderMsg(order, id), ordState.cart && (cartSet([]), renderCart()), ordState.fromDraft)
       try {
         await setDoc(doc(db, "drafts", user.uid), { uid: user.uid, items: [], updatedAt: Date.now() }), draft = [], menuSync(), renderMyGift();
       } catch {
@@ -1590,7 +1626,7 @@ function payName(o){var m=o.payMethod||(oType(o)==='gift'?'bkash':'cod');return 
 function payNote(o){
   var due=dueOf(o);
   if(due<=0)return '<div class="ol">Fully paid</div>';
-  if((o.payMethod||'cod')==='cod')return '<div class="ol">Cash on delivery: pay <b>'+esc(money(due))+'</b> when you receive it.</div>';
+  if((o.payMethod||'cod')==='cod')return (o.txnId?'<div class="ol">Advance sent: <b>'+esc(money(Number(o.payAmount)||0))+'</b> · Transaction ID: <b>'+esc(o.txnId)+'</b></div>':'')+'<div class="ol">Cash on delivery: pay <b>'+esc(money(due))+'</b> when you receive it.</div>';
   return '<div class="ol">Paid by '+esc(payName(o))+' · we are checking your payment. Due: <b>'+esc(money(due))+'</b></div>';
 }
 function orderExtras(o){
@@ -1598,11 +1634,58 @@ function orderExtras(o){
 }
 function payLine(o){
   var m=o.payMethod||(oType(o)==='gift'?'bkash':'cod');
-  if(m==='cod')return '<div class="ol">Payment: <b>Cash on delivery</b></div>';
+  if(m==='cod')return '<div class="ol">Payment: <b>Cash on delivery</b>'+(o.txnId?' · advance '+esc(money(Number(o.payAmount)||0))+' · Transaction ID: <b>'+esc(o.txnId)+'</b>':'')+'</div>';
   return '<div class="ol">Payment chosen: '+(o.payType==='half'?'Half':'Full')+' · '+esc(money(Number(o.payAmount)||0))+' by '+esc(payName(o))+' · '+(m==='bank'?'Reference':'Transaction ID')+': <b>'+esc(o.txnId)+'</b></div>';
 }
+/* ---------- Customisation and reviews ---------- */
+var cu=null,CU_MAX=10;
+function coReset(){["oOcD","oCallT","oBud","oAg1","oAg2"].forEach(function(i){$(i).value=""});$("oCall").value="Yes";$("oCallW").hidden=false;$("oChg").value="No";$("oCallP").value=cust&&cust.phone||"";$("oAsk").textContent=ordState.kind==="product"?"Where should we deliver?":"Who is this gift for?"}
+function coSource(i){return i.type==="product"?prods.find(function(x){return x.id===i.id}):i.type==="ready"?readyAll.find(function(x){return x.id===i.id}):craftAll.find(function(x){return x.id===i.id})}
+function coNeed(i){var s=coSource(i),k=s&&s.custom||"";return{pics:k==="pic"||k==="textpic"?Math.max(1,Math.min(CU_MAX,Number(s.customPics)||1)):0,text:k==="text"||k==="textpic"}}
+function coDone(i){var n=coNeed(i);return(i.custPics||[]).length>=n.pics&&(!n.text||!!i.custText)}
+function coShrink(file,limit){return new Promise(function(ok,no){
+  var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var side=900,q=.75,out="";do{var s=Math.min(1,side/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(im.width*s));cv.height=Math.max(1,Math.round(im.height*s));var g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);out=cv.toDataURL("image/jpeg",q);if(q>.45)q-=.15;else side=Math.round(side*.8)}while(out.length>limit&&side>200);URL.revokeObjectURL(u);out.length>limit?no(new Error("big")):ok(out)};
+  im.onerror=function(){URL.revokeObjectURL(u);no(new Error("bad"))};im.src=u;
+})}
+function cuDraw(){
+  $("cuPics").innerHTML=Array.from({length:cu.boxes},function(_,k){var p=cu.pics[k];return '<label class="cubox">'+(p?'<img src="'+p+'" alt="Picture '+(k+1)+'">':'<span>+<small>Picture '+(k+1)+(cu.review?' (optional)':'')+'</small></span>')+'<input type="file" accept="image/*" data-k="'+k+'" hidden></label>'}).join("");
+  $("cuStars").innerHTML=cu.review?'<div class="cust5">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-star="'+n+'" aria-label="'+n+' star" class="'+(n<=cu.stars?'on':'')+'">★</button>'}).join("")+'</div>':'';
+}
+function cuOpen(o){cu=o;$("cuTitle").textContent=o.title;$("cuText").value=o.text||"";$("cuTextW").hidden=!o.needText;$("cuTextW").querySelector("label").textContent=o.review?"Your review":"Your text";$("cuMsg").textContent="";$("cuSave").disabled=false;cuDraw();$("cust").hidden=false}
+$("cuCancel").addEventListener("click",function(){$("cust").hidden=true;cu=null});
+$("cuStars").addEventListener("click",function(e){var b=e.target.closest("[data-star]");if(b&&cu){cu.stars=Number(b.dataset.star);cuDraw()}});
+$("cuPics").addEventListener("change",async function(e){
+  var f=e.target.files&&e.target.files[0],k=Number(e.target.dataset.k),me=cu;if(!f||!me)return;
+  me.busy=(me.busy||0)+1;$("cuMsg").textContent="Adding picture…";
+  try{var out=await coShrink(f,me.limit);me.pics[k]=out;if(cu===me){cuDraw();$("cuMsg").textContent=""}}catch(x){if(cu===me)$("cuMsg").textContent="This picture could not be added. Try another one."}
+  me.busy--;
+});
+$("cuSave").addEventListener("click",async function(){
+  if(!cu||cu.busy||$("cuSave").disabled)return;
+  var text=$("cuText").value.trim(),pics=cu.pics.filter(Boolean),m=$("cuMsg"),me=cu;
+  if(!me.review&&pics.length<me.boxes){m.textContent="Add all "+me.boxes+(me.boxes===1?" picture.":" pictures.");return}
+  if(me.needText&&!text){m.textContent=me.review?"Write your review.":"Write your text.";return}
+  if(me.review&&!me.stars){m.textContent="Choose your stars.";return}
+  $("cuSave").disabled=true;
+  try{await me.save(text,pics);$("cust").hidden=true;cu=null}catch(err){m.textContent="Could not save: "+niceErr(err);$("cuSave").disabled=false}
+});
+$("oSum").addEventListener("click",function(e){
+  var q=e.target.closest("[data-coq]"),b=e.target.closest("[data-co]");
+  if(q){var l=ordList()[Number(q.dataset.n)];l.qty=Math.max(1,Math.min(99,(Number(l.qty)||1)+Number(q.dataset.coq)));renderPay();return}
+  if(!b)return;
+  var i=ordList()[Number(b.dataset.co)],need=coNeed(i),total=ordList().reduce(function(n,x){return n+coNeed(x).pics},0);
+  if(total>CU_MAX){$("oMsgR").textContent="One order can carry at most "+CU_MAX+" pictures. Please order some items separately.";return}
+  cuOpen({title:i.name,boxes:need.pics,needText:need.text,text:i.custText,pics:(i.custPics||[]).slice(0,need.pics),limit:Math.min(130000,Math.floor(650000/Math.max(1,total))),save:function(text,pics){i.custText=need.text?text:"";i.custPics=pics;$("oMsgR").textContent="";renderPay()}});
+});
+function odReview(item){
+  if(!user)return;
+  cuOpen({title:"Review: "+item.name,review:true,stars:0,boxes:2,needText:true,pics:[],limit:90000,save:async function(text,pics){
+    await setDoc(doc(db,"comments",newId()),{productId:item.id,uid:user.uid,name:cust&&cust.name||"Customer",text:text,rating:this.stars||cu.stars,photos:pics,createdAt:Date.now()});gToast("Thank you for your review.");
+  }});
+}
 /* ---------- My Orders: list and detail ---------- */
-var OD_STEPS=[["Collection",["collection","processing"]],["Design",["design"]],["Crafting",["crafting","ready"]],["On Delivery",["ondelivery"]],["Delivered",["delivered","receive","archived"]]],odId="",odTab="inv",odEdit=-1,odSaving=false;
+var OD_STEPS=[["Collection",["collection","processing"]],["Design",["design"]],["Crafting",["crafting","ready"]],["On Delivery",["ondelivery"]],["Delivered",["delivered","receive","archived"]]],odId="",odTab="inv";
 function ordNo(o){return "#"+String(o.id).slice(-6).toUpperCase()}
 function ordArea(o){return o.area||(o.deliveryZone||o.zone?((o.deliveryZone||o.zone)==="outside"?"Outside Dhaka":"Inside Dhaka"):"")}
 function ordDates(o){return o.dateFrom?fmtDay(o.dateFrom)+" – "+fmtDay(o.dateTo):""}
@@ -1615,18 +1698,13 @@ function ordStrip(o){
 }
 function ordChips(o){var a=ordDates(o),b=ordArea(o);return '<div class="ochips">'+(a?'<span>'+esc(a)+'</span>':'')+(b?'<span>'+esc(b)+'</span>':'')+'</div>'}
 function ordThumb(i){var p=draftLookup(i).photo;return p?'<img class="othumb" src="'+esc(p)+'" alt="">':'<span class="othumb"></span>'}
-function ordCust(o,n){var i=o.items[n],m=(o.custom||{})[n]||{};return {text:m.text||i.text||"",pic:m.photo||i.pic||""}}
-function ordCanCust(o,n){
-  var i=o.items[n],src=i.type==="product"?prods.find(function(x){return x.id===i.id}):i.type==="ready"?null:craftAll.find(function(x){return x.id===i.id}),c=ordCust(o,n);
-  return !!(c.text||c.pic||(src&&src.custom&&ordOpenForEdit(o)));
-}
-function ordOpenForEdit(o){return ["placed","collection","processing"].indexOf(normStatus(o))>=0}
+function ordCust(o,n){var i=o.items[n],m=(o.custom||{})[n]||{},p=(i.pics||[]).slice();if(m.photo)p=[m.photo];else if(i.pic)p.push(i.pic);return {text:m.text||i.text||"",pics:p}}
 function renderMyOrders(){
-  if(odId&&!$("odetail").hidden&&odEdit<0)odDraw();
+  if(odId&&!$("odetail").hidden)odDraw();
   if(!myOrders.length){$("moList").innerHTML='<p class="hint">No orders yet.</p>';return}
   $("moList").innerHTML=myOrders.map(function(o){
-    var st=normStatus(o),items=o.items||[],cu=items.some(function(i,n){var c=ordCust(o,n);return c.text||c.pic});
-    var pay=st==="cancelled"?"":st==="placed"&&oType(o)==="gift"?'We are checking your payment ('+esc(money(Number(o.payAmount)||0))+' sent by '+esc(payName(o))+').':dueOf(o)>0?'Due: '+esc(money(dueOf(o))):'Fully paid';
+    var st=normStatus(o),items=o.items||[],cu=items.some(function(i,n){var c=ordCust(o,n);return c.text||c.pics.length});
+    var pay=st==="cancelled"?"":st==="placed"&&o.txnId?'We are checking your payment ('+esc(money(Number(o.payAmount)||0))+' sent by '+esc(payName(o))+').':dueOf(o)>0?'Due: '+esc(money(dueOf(o))):'Fully paid';
     return '<button type="button" class="ocard2" data-od="'+esc(o.id)+'">'+ordStrip(o)+'<div class="obody"><div class="otop"><b>'+esc(o.receiverName||o.customerName)+'</b><b>'+esc(money(grand(o)))+'</b></div><div class="osub">'+esc(ordNo(o))+' · '+items.length+(items.length===1?' item':' items')+' <span class="otype">'+(oType(o)==="gift"?"Gift":"Product")+'</span><span class="ostat s-'+esc(st)+'">'+esc(statText(o,st))+'</span></div>'+ordChips(o)+
       items.slice(0,3).map(function(i){return '<div class="orow">'+ordThumb(i)+'<b>×'+esc(i.qty)+'</b><span>'+esc(i.name)+'</span></div>'}).join("")+
       (items.length>3?'<div class="omore">+'+(items.length-3)+' more</div>':'')+(cu?'<span class="ocust">Customization</span>':'')+(pay?'<div class="opay">'+pay+'</div>':'')+'</div></button>';
@@ -1651,11 +1729,9 @@ function odDraw(){
     h+=items.map(function(i,n){
       var c=ordCust(o,n),chips='<span>'+esc(i.qty)+' pcs</span>'+(i.parts&&i.parts.length?'<span>Includes: '+esc(i.parts.join(", "))+'</span>':'');
       var x='<div class="oitem">'+ordThumb(i)+'<div><b>'+esc(i.name)+'</b><div>'+esc(money((Number(i.price)||0)*(Number(i.qty)||0)))+'</div><div class="ochips">'+chips+'</div>';
-      if(ordCanCust(o,n))x+='<button type="button" class="ocust" data-cu="'+n+'">'+(c.text||c.pic?'View customization':'Add customization')+'</button>';
-      if(odEdit===n){
-        var img=c.pic?(/^(data:image|https?:)/.test(c.pic)?'<a href="'+esc(c.pic)+'" target="_blank" rel="noopener"><img class="ocpic" src="'+esc(c.pic)+'" alt="Your picture"></a>':esc(c.pic)):'';
-        x+='<div class="ocbox">'+(ordOpenForEdit(o)?'<label for="odText">Your text</label><textarea id="odText">'+esc(c.text)+'</textarea>'+img+'<label for="odPic">Your picture</label><input type="file" accept="image/*" id="odPic"><button type="button" data-save="'+n+'">Save customization</button>':'<p>'+(esc(c.text)||'No text given.')+'</p>'+img+'<p class="hint">Design has started, so this can no longer be changed.</p>')+'<div class="msg" id="odMsg" role="status"></div></div>';
-      }
+      if(c.text)x+='<p class="ocbox">Your text: '+esc(c.text)+'</p>';
+      if(c.pics.length)x+='<div class="ocpics">'+c.pics.map(function(u){return /^(data:image|https?:)/.test(u)?'<img src="'+esc(u)+'" alt="Your picture">':esc(u)}).join("")+'</div>';
+      if(done&&i.type==="product")x+='<button type="button" class="ocust" data-rv="'+n+'">Give review</button>';
       return x+'</div></div>';
     }).join("");
     if(Number(o.promoOff)>0)h+=odLine("Promo "+esc(o.promoCode||""),"−"+esc(money(o.promoOff)));
@@ -1666,8 +1742,8 @@ function odDraw(){
   }
   $("odBody").innerHTML=h+'</div>';
 }
-function odOpen(id){odId=id;odTab="inv";odEdit=-1;$("odetail").hidden=false;odDraw();$("odBody").scrollTop=0;syncOverflow()}
-function odClose(){$("odetail").hidden=true;odId="";odEdit=-1;syncOverflow()}
+function odOpen(id){odId=id;odTab="inv";$("odetail").hidden=false;odDraw();$("odBody").scrollTop=0;syncOverflow()}
+function odClose(){$("odetail").hidden=true;odId="";syncOverflow()}
 function odShrink(file){return new Promise(function(ok,no){
   var u=URL.createObjectURL(file),im=new Image();
   im.onload=function(){var s=Math.min(1,800/Math.max(im.width,im.height)),cv=document.createElement("canvas"),q=.75,out;cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);var g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);do{out=cv.toDataURL("image/jpeg",q);q-=.15}while(out.length>130000&&q>.2);URL.revokeObjectURL(u);out.length>200000?no(new Error("big")):ok(out)};
@@ -1678,21 +1754,11 @@ $("odBack").addEventListener("click",odClose);
 $("odBody").addEventListener("click",async function(e){
   var b=e.target.closest("button");if(!b)return;
   var o=myOrders.find(function(x){return x.id===odId});if(!o)return;
-  if(b.dataset.tab){odTab=b.dataset.tab;odEdit=-1;odDraw()}
-  else if(b.dataset.cu!==undefined){var n=Number(b.dataset.cu);odEdit=odEdit===n?-1:n;odDraw()}
+  if(b.dataset.tab){odTab=b.dataset.tab;odDraw()}
+  else if(b.dataset.rv!==undefined)odReview(o.items[Number(b.dataset.rv)]);
   else if(b.dataset.print){$("invTitle").textContent="Receiver slip";$("invDoc").innerHTML='<div class="oslip"><h2>Oparanno</h2><p>Order '+esc(ordNo(o))+'</p><p><b>'+esc(o.receiverName)+'</b><br>'+esc(o.receiverPhone)+'<br>'+esc(o.address)+(o.area?'<br>'+esc(o.area):'')+'</p></div>';$("invoice").hidden=false;syncOverflow()}
-  else if(b.dataset.save!==undefined&&!odSaving){
-    var k=b.dataset.save,text=$("odText").value.trim(),file=$("odPic").files[0],msg=$("odMsg"),old=(o.custom||{})[k]||{};
-    if(!text&&!file&&!old.photo){msg.textContent="Write your text or choose a picture.";return}
-    odSaving=true;b.disabled=true;msg.textContent="Saving…";
-    try{
-      var photo=file?await odShrink(file):old.photo||"",up={updatedAt:Date.now()};
-      up["custom."+k]={text:text,photo:photo};
-      await updateDoc(doc(db,"orders",o.id),up);odEdit=-1;odDraw();gToast("Customization saved.");
-    }catch(err){msg.textContent=err&&err.code==="permission-denied"?"Saving is not turned on yet. Please send it to us on WhatsApp.":"Could not save. Check the picture and your connection, then try again.";b.disabled=false}
-    odSaving=false;
-  }
 });
+var poItem = null, poQty = 1, pendingPO = null, popAfter = "gift";
 function orderBtn(p) {
   return p.stock === "out" ? "" : '<button type="button" class="obtn" data-po="' + esc(p.id) + '">Order</button>';
 }
@@ -1772,9 +1838,7 @@ function openProductOrder(id, tries) {
     return;
   }
   if (!user || !cust) return;
-  poItem = p, poQty = 1, poCart = [], promoObj = null, poMethod = "cod", $("poPromo").value = "", $("poPromoMsg").textContent = "", $("poTx").value = "";
-  let img = p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : '<div class="nico">🛍</div>';
-  $("poSum").innerHTML = '<div class="mgrow">' + img + '<div class="nmeta"><b>' + esc(p.name) + "</b><small>" + priceHtml(p) + "</small></div></div>", $("poN").value = cust.name || "", $("poP").value = cust.phone || "", $("poA").value = cust.address || "", fillAddrSel("poAddrSel", "poA", !0, "poAddrW"), poMsg(""), $("poForm").hidden = !1, $("poDone").hidden = !0, poUpdate(), $("porder").hidden = !1, syncOverflow();
+  openOrder([{ k: "direct", type: "product", id: p.id, name: p.name, price: giftPrice(p), qty: 1, text: "", pic: "" }], "product");
 }
 function closePO() {
   $("porder").hidden = !0, syncOverflow();
@@ -1989,12 +2053,19 @@ function openPDetail(id, tries) {
     pdComments = [], renderComments();
   }), $("pdetail").hidden = !1, syncOverflow(), $("pdetail").querySelector(".nbody").scrollTop = 0;
 }
+var pdAll = "";
 function renderComments() {
-  $("pdCm").textContent = pdComments.length ? "Comments (" + pdComments.length + ")" : "Comments", $("pdCmList").innerHTML = pdComments.length ? pdComments.map(function(c) {
-    let mine = user && (c.uid === user.uid || !1);
-    return '<div class="cmrow"><b>' + esc(c.name || "Customer") + "</b><small>" + esc(fmtDate(c.createdAt)) + "</small>" + (mine ? '<button type="button" class="ghost cmdel" data-cm="' + esc(c.id) + '">Delete</button>' : "") + "<p>" + esc(c.text) + "</p></div>";
+  let all = pdItem && pdAll === pdItem.id, n = pdComments.length;
+  $("pdCm").innerHTML = "Ratings and Reviews (" + n + ")" + (n > 2 ? '<button type="button" id="pdViewAll">' + (all ? "Show less" : "View All") + "</button>" : "");
+  $("pdCmList").innerHTML = n ? (all ? pdComments : pdComments.slice(0, 2)).map(function(c) {
+    let mine = user && c.uid === user.uid, r = Math.max(0, Math.min(5, Math.round(Number(c.rating) || 0)));
+    return '<div class="cmrow"><div class="cmtop"><span>' + esc(c.name || "Customer") + " · " + esc(fmtDate(c.createdAt)) + "</span>" + (r ? '<i class="cmstar" aria-label="' + r + ' of 5 stars">' + "★★★★★".slice(0, r) + "</i>" : "") + "</div><p>" + esc(c.text) + "</p>" + ((c.photos || []).length ? '<div class="ocpics">' + c.photos.slice(0, 2).map(function(u) { return /^data:image\//.test(u) ? '<img src="' + esc(u) + '" alt="Review picture">' : "" }).join("") + "</div>" : "") + (mine ? '<button type="button" class="ghost cmdel" data-cm="' + esc(c.id) + '">Delete</button>' : "") + "</div>";
   }).join("") : '<p class="hint">No reviews yet.</p>';
 }
+$("pdCm").addEventListener("click", function(e) {
+  if (e.target.id !== "pdViewAll" || !pdItem) return;
+  pdAll = pdAll === pdItem.id ? "" : pdItem.id, renderComments();
+});
 $("pdGal").addEventListener("scroll", function() {
   let w = this.clientWidth || 1, i = Math.round(this.scrollLeft / w);
   Array.prototype.forEach.call($("pdDots").children, function(d, k) {
@@ -2655,7 +2726,7 @@ function meExtras() {
   }, h = '<h3 style="margin:18px 0 6px;font-size:1rem">About & policies</h3>' + INFO_ME.map(b).join('');
   return h += '<h3 style="margin:18px 0 6px;font-size:1rem">Language</h3><div class="langrow" data-notr><button type="button" data-lang="en" class="' + (LANG === "en" ? "on" : "") + '">English</button><button type="button" data-lang="bn" class="' + (LANG === "bn" ? "on" : "") + '">বাংলা</button></div>', h;
 }
-var BN = { Home: "হোম", Gift: "গিফ্ট", Draft: "ড্রাফট", Order: "অর্ডার", Me: "আমি", "Search products": "পণ্য খুঁজুন", "Search by picture": "ছবি দিয়ে খুঁজুন", Notifications: "নোটিফিকেশন", Menu: "মেনু", Back: "পিছনে", Close: "বন্ধ করুন", Cancel: "বাতিল", Save: "সংরক্ষণ", Continue: "এগিয়ে যান", Skip: "এড়িয়ে যান", "Skip for now": "এখন নয়", Clear: "মুছুন", "Clear filters": "ফিল্টার মুছুন", Remove: "সরান", "Remove all": "সব সরান", Copy: "কপি", Delete: "মুছুন", Add: "যোগ করুন", Confirm: "নিশ্চিত করুন", Language: "ভাষা", "About & policies": "আমাদের সম্পর্কে ও নীতি", Category: "ক্যাটেগরি", Tags: "ট্যাগ", Perfume: "পারফিউম", Cosmetics: "কসমেটিকস", Edibles: "খাবার", Gadgets: "গ্যাজেট", Personalised: "ব্যক্তিগতকৃত", Card: "কার্ড", "Inner craft": "ইনার ক্র্যাফট", "Outer craft": "আউটার ক্র্যাফট", "Pre-curated Gift": "আগে থেকে সাজানো গিফ্ট", "Pre-curated": "আগে থেকে সাজানো", Man: "পুরুষ", Women: "নারী", Couple: "কাপল", Kids: "শিশু", Jewellery: "গয়না", "Hand made": "হ্যান্ডমেড", Customized: "কাস্টমাইজড", "Choose a category or tag from the menu at the top right.": "উপরে ডানের মেনু থেকে একটি ক্যাটেগরি বা ট্যাগ বেছে নিন।", "Nothing to show here yet.": "এখানে এখনো কিছু নেই।", "No products match your search.": "আপনার খোঁজার সাথে কোনো পণ্য মেলেনি।", "No products yet.": "এখনো কোনো পণ্য নেই।", "Products that look like your picture": "আপনার ছবির মতো দেখতে পণ্য", "No similar products found.": "মিলে যাওয়া কোনো পণ্য পাওয়া যায়নি।", "Looking for similar products…": "মিলে যাওয়া পণ্য খোঁজা হচ্ছে…", "Could not read that picture.": "ছবিটি পড়া যায়নি।", "Order as gift": "গিফ্ট হিসেবে অর্ডার", "Order this": "এটি অর্ডার করুন", "Cash on delivery": "ক্যাশ অন ডেলিভারি", Comments: "মন্তব্য", "Post comment": "মন্তব্য করুন", "Write a comment": "মন্তব্য লিখুন", "Your comment": "আপনার মন্তব্য", "No reviews yet.": "এখনো কোনো মন্তব্য নেই।", "Out of stock": "স্টকে নেই", "In stock": "স্টকে আছে", New: "নতুন", Offer: "অফার", "This product is out of stock right now.": "এই পণ্যটি এখন স্টকে নেই।", "A gift order for just this product": "শুধু এই পণ্যটির জন্য গিফ্ট অর্ডার", Includes: "এতে আছে", "Add to gift draft": "গিফ্ট ড্রাফটে যোগ করুন", "Added to your gift draft.": "আপনার গিফ্ট ড্রাফটে যোগ হয়েছে।", "Continue to gift order": "গিফ্ট অর্ডারে এগিয়ে যান", "Your text": "আপনার লেখা", "Picture link": "ছবির লিংক", Customisation: "কাস্টমাইজেশন", "What should be written?": "কী লেখা হবে?", "Paste a link to your picture": "আপনার ছবির লিংক দিন", "Upload your picture to Google Drive or any site, then paste its link here. You can also send it to us on WhatsApp.": "ছবিটি Google Drive বা অন্য কোথাও আপলোড করে লিংকটি এখানে দিন। চাইলে WhatsApp-এও পাঠাতে পারেন।", "Gift order for this product. A 7% curation charge is added to the total.": "এই পণ্যের গিফ্ট অর্ডার। মোটের সাথে ২% কিউরেশন চার্জ যোগ হবে।", "Please write your text.": "আপনার লেখা দিন।", "Please paste a valid picture link.": "সঠিক ছবির লিংক দিন।", "My Gift": "আমার গিফ্ট", "Your gift draft is empty. Open the Gift page and tap Add to gift draft.": 'আপনার গিফ্ট ড্রাফট খালি। গিফ্ট পেজ খুলে "গিফ্ট ড্রাফটে যোগ করুন" চাপুন।', "Your gift draft is empty.": "আপনার গিফ্ট ড্রাফট খালি।", Total: "মোট", Less: "কম", More: "বেশি", "Who is this gift for?": "এই গিফ্টটি কার জন্য?", "Send to me": "আমাকে পাঠান", "Send to relative": "আত্মীয়কে পাঠান", "Use my name, number and address": "আমার নাম, নম্বর ও ঠিকানা ব্যবহার করুন", "Enter the receiver’s details": "প্রাপকের তথ্য দিন", "Receiver name": "প্রাপকের নাম", "Receiver number": "প্রাপকের নম্বর", Occasion: "উপলক্ষ", "Birthday, Anniversary…": "জন্মদিন, বিবাহবার্ষিকী…", "Needed from (date)": "কবে থেকে লাগবে (তারিখ)", "Needed by (last date)": "শেষ কবে লাগবে (তারিখ)", "Receiver address": "প্রাপকের ঠিকানা", "Saved address": "সংরক্ষিত ঠিকানা", "Gift style": "গিফ্টের ধরন", Regular: "সাধারণ", "Surprise (the receiver should not know before delivery)": "সারপ্রাইজ (ডেলিভারির আগে প্রাপক যেন না জানেন)", "Delivery type": "ডেলিভারির ধরন", "Choose delivery type": "ডেলিভারির ধরন বেছে নিন", "Delivery area": "ডেলিভারি এলাকা", "Inside Dhaka": "ঢাকার ভেতরে", "Outside Dhaka": "ঢাকার বাইরে", "Gift curation rules": "গিফ্ট কিউরেশনের নিয়ম", Payment: "পেমেন্ট", "Full payment": "পুরো পেমেন্ট", "Half payment": "অর্ধেক পেমেন্ট", bKash: "বিকাশ", "Send Money": "সেন্ড মানি", "Coming soon": "শীঘ্রই আসছে", "Send Money on bKash to": "এই নম্বরে বিকাশে সেন্ড মানি করুন", "Amount to send:": "পাঠানোর পরিমাণ:", "bKash Transaction ID": "বিকাশ ট্রানজ্যাকশন আইডি", "Place order": "অর্ডার নিশ্চিত করুন", "Card payment is coming soon. Please use bKash for now.": "কার্ড পেমেন্ট শীঘ্রই আসছে। এখন বিকাশ ব্যবহার করুন।", "Order received": "অর্ডার পাওয়া গেছে", "Thank you! We will check your payment and start processing your gift. You can follow it in My Orders.": 'ধন্যবাদ! আমরা আপনার পেমেন্ট যাচাই করে গিফ্ট প্রস্তুত শুরু করব। "আমার অর্ডার"-এ অবস্থা দেখতে পারবেন।', "Thank you! We will call you to confirm your order. You pay cash on delivery. You can follow it in My Orders.": 'ধন্যবাদ! আমরা অর্ডার নিশ্চিত করতে আপনাকে ফোন করব। ডেলিভারির সময় ক্যাশে পেমেন্ট করবেন। "আমার অর্ডার"-এ অবস্থা দেখতে পারবেন।', "Send order details on WhatsApp": "WhatsApp-এ অর্ডারের তথ্য পাঠান", "My Orders": "আমার অর্ডার", "Review and pay": "দেখে নিন ও পেমেন্ট করুন", "Receiver details": "প্রাপকের তথ্য", "Items total:": "পণ্যের মোট:", "Curation charge:": "কিউরেশন চার্জ (২%):", "Total:": "মোট:", "Total to pay on delivery:": "ডেলিভারির সময় মোট পরিশোধ:", "Payment:": "পেমেন্ট:", "Surprise gift": "সারপ্রাইজ গিফ্ট", "Enter the receiver name.": "প্রাপকের নাম দিন।", "Enter a valid receiver number.": "প্রাপকের সঠিক নম্বর দিন।", "Enter the occasion.": "উপলক্ষ লিখুন।", "Choose both dates.": "দুটি তারিখই বেছে নিন।", "The first date cannot be in the past.": "প্রথম তারিখ আগের দিন হতে পারবে না।", "The last date cannot be before the first date.": "শেষ তারিখ প্রথম তারিখের আগে হতে পারবে না।", "Enter the receiver address.": "প্রাপকের ঠিকানা দিন।", "Choose a delivery type.": "ডেলিভারির ধরন বেছে নিন।", "Please agree to the rules first.": "আগে নিয়মগুলোতে সম্মত হন।", "Enter the bKash Transaction ID (letters and numbers).": "বিকাশ ট্রানজ্যাকশন আইডি দিন (অক্ষর ও সংখ্যা)।", "Placing your order…": "অর্ডার করা হচ্ছে…", "bKash number copied.": "বিকাশ নম্বর কপি হয়েছে।", Name: "নাম", Phone: "ফোন", Address: "ঠিকানা", "Enter your name.": "আপনার নাম দিন।", "Enter a valid phone number.": "সঠিক ফোন নম্বর দিন।", "Enter your address.": "আপনার ঠিকানা দিন।", "Enter a valid WhatsApp number.": "সঠিক WhatsApp নম্বর দিন।", "Pay on delivery": "ডেলিভারির সময় পরিশোধ", "Waiting for confirmation": "নিশ্চিতকরণের অপেক্ষায়", "Collecting items": "পণ্য সংগ্রহ চলছে", "Crafting your gift": "আপনার গিফ্ট তৈরি হচ্ছে", "Ready to dispatch": "পাঠানোর জন্য প্রস্তুত", "On delivery": "ডেলিভারির পথে", Delivered: "ডেলিভারি হয়েছে", Received: "গ্রহণ করা হয়েছে", "There is an issue, we will contact you": "একটি সমস্যা হয়েছে, আমরা আপনার সাথে যোগাযোগ করব", Completed: "সম্পন্ন", Cancelled: "বাতিল", Processing: "প্রক্রিয়াধীন", "Gift order": "গিফ্ট অর্ডার", "Product order": "পণ্য অর্ডার", "Paid:": "পরিশোধ:", "· Due:": "· বাকি:", "Due:": "বাকি:", "Fully paid": "পুরো পরিশোধিত", "Extra charge:": "অতিরিক্ত চার্জ:", "No orders yet.": "এখনো কোনো অর্ডার নেই।", Surprise: "সারপ্রাইজ", "Needed:": "প্রয়োজন:", "Delivery:": "ডেলিভারি:", "Deliver to:": "পাঠানো হবে:", For: "প্রাপক:", "when you receive it.": "পণ্য হাতে পেলে।", "sent by bKash).": "বিকাশে পাঠানো)।", Urgent: "জরুরি", Cheapest: "সবচেয়ে সাশ্রয়ী", "Cash on delivery: pay": "ক্যাশ অন ডেলিভারি: পরিশোধ করুন", "Create your account": "অ্যাকাউন্ট তৈরি করুন", "Add your details to finish creating your account.": "অ্যাকাউন্ট তৈরি শেষ করতে আপনার তথ্য দিন।", "Signed in as": "লগইন করা আছে:", "WhatsApp number": "WhatsApp নম্বর", "More addresses (optional)": "আরও ঠিকানা (ঐচ্ছিক)", "Label (Home, Office…)": "লেবেল (বাসা, অফিস…)", "+ Add this address": "+ এই ঠিকানা যোগ করুন", "My account": "আমার অ্যাকাউন্ট", "Name, phone, address": "নাম, ফোন, ঠিকানা", "Chat with us": "আমাদের সাথে চ্যাট করুন", "Sign out": "সাইন আউট", "Login / Create account": "লগইন / অ্যাকাউন্ট খুলুন", "Google or email": "Google বা ইমেইল", "Continue with Google": "Google দিয়ে চালিয়ে যান", "Or use your email. We’ll send you a secure sign-in link. No password needed.": "অথবা ইমেইল ব্যবহার করুন। আমরা একটি নিরাপদ সাইন-ইন লিংক পাঠাব। পাসওয়ার্ড লাগবে না।", "Send sign-in link": "সাইন-ইন লিংক পাঠান", "Your email": "আপনার ইমেইল", "Finish your account to place orders.": "অর্ডার করতে আপনার অ্যাকাউন্ট সম্পূর্ণ করুন।", "Your account is ready.": "আপনার অ্যাকাউন্ট তৈরি হয়েছে।", "Saved.": "সংরক্ষিত হয়েছে।", "Create an account": "অ্যাকাউন্ট খুলুন", "Create an account to save your gift draft and place orders. You can also skip and just look around.": "গিফ্ট ড্রাফট সংরক্ষণ ও অর্ডার করতে অ্যাকাউন্ট খুলুন। চাইলে এড়িয়ে শুধু ঘুরে দেখতে পারেন।", "Login needed": "লগইন প্রয়োজন", "Please login or create an account to add items to your gift draft.": "গিফ্ট ড্রাফটে পণ্য যোগ করতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to place your order.": "অর্ডার করতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to see your notifications.": "নোটিফিকেশন দেখতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to write a comment.": "মন্তব্য লিখতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to order this as a gift.": "এটি গিফ্ট হিসেবে অর্ডার করতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to see your gift draft.": "গিফ্ট ড্রাফট দেখতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to see your orders.": "অর্ডার দেখতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Write your review first.": "আগে আপনার মন্তব্য লিখুন।", "Enter your email first.": "আগে আপনার ইমেইল দিন।", "Mark all read": "সব পড়া হয়েছে", "No notifications yet.": "এখনো কোনো নোটিফিকেশন নেই।", "Gift draft": "গিফ্ট ড্রাফট", "We made a gift draft for you. Open Draft to see it.": 'আমরা আপনার জন্য একটি গিফ্ট ড্রাফট তৈরি করেছি। দেখতে "ড্রাফট" খুলুন।', "Your order was cancelled.": "আপনার অর্ডার বাতিল করা হয়েছে।", "About us": "আমাদের সম্পর্কে", "Delivery info": "ডেলিভারি তথ্য", "Return and cancellation": "রিটার্ন ও বাতিল", "Privacy policy": "গোপনীয়তা নীতি", Contact: "যোগাযোগ", "Loading…": "লোড হচ্ছে…" }, BNP = [["Order #", "অর্ডার #", !1], ["Status: ", "অবস্থা: ", !0], ["Comments (", "মন্তব্য (", !1], ["My Gift (", "আমার গিফ্ট (", !1], ["We are checking your payment (", "আমরা আপনার পেমেন্ট যাচাই করছি (", !1], ["To: ", "প্রাপক: ", !1], ["Delivery (", "ডেলিভারি (", !1], ["Added to ", "যোগ হয়েছে: ", !1]];
+var BN = { Home: "হোম", Gift: "গিফ্ট", Draft: "ড্রাফট", Order: "অর্ডার", Me: "আমি", "Search products": "পণ্য খুঁজুন", "Search by picture": "ছবি দিয়ে খুঁজুন", Notifications: "নোটিফিকেশন", Menu: "মেনু", Back: "পিছনে", Close: "বন্ধ করুন", Cancel: "বাতিল", Save: "সংরক্ষণ", Continue: "এগিয়ে যান", Skip: "এড়িয়ে যান", "Skip for now": "এখন নয়", Clear: "মুছুন", "Clear filters": "ফিল্টার মুছুন", Remove: "সরান", "Remove all": "সব সরান", Copy: "কপি", Delete: "মুছুন", Add: "যোগ করুন", Confirm: "নিশ্চিত করুন", Language: "ভাষা", "About & policies": "আমাদের সম্পর্কে ও নীতি", Category: "ক্যাটেগরি", Tags: "ট্যাগ", Perfume: "পারফিউম", Cosmetics: "কসমেটিকস", Edibles: "খাবার", Gadgets: "গ্যাজেট", Personalised: "ব্যক্তিগতকৃত", Card: "কার্ড", "Inner craft": "ইনার ক্র্যাফট", "Outer craft": "আউটার ক্র্যাফট", "Pre-curated Gift": "আগে থেকে সাজানো গিফ্ট", "Pre-curated": "আগে থেকে সাজানো", Man: "পুরুষ", Women: "নারী", Couple: "কাপল", Kids: "শিশু", Jewellery: "গয়না", "Hand made": "হ্যান্ডমেড", Customized: "কাস্টমাইজড", "Choose a category or tag from the menu at the top right.": "উপরে ডানের মেনু থেকে একটি ক্যাটেগরি বা ট্যাগ বেছে নিন।", "Nothing to show here yet.": "এখানে এখনো কিছু নেই।", "No products match your search.": "আপনার খোঁজার সাথে কোনো পণ্য মেলেনি।", "No products yet.": "এখনো কোনো পণ্য নেই।", "Products that look like your picture": "আপনার ছবির মতো দেখতে পণ্য", "No similar products found.": "মিলে যাওয়া কোনো পণ্য পাওয়া যায়নি।", "Looking for similar products…": "মিলে যাওয়া পণ্য খোঁজা হচ্ছে…", "Could not read that picture.": "ছবিটি পড়া যায়নি।", "Order as gift": "গিফ্ট হিসেবে অর্ডার", "Order this": "এটি অর্ডার করুন", "Cash on delivery": "ক্যাশ অন ডেলিভারি", Comments: "মন্তব্য", "Post comment": "মন্তব্য করুন", "Write a comment": "মন্তব্য লিখুন", "Your comment": "আপনার মন্তব্য", "No reviews yet.": "এখনো কোনো মন্তব্য নেই।", "Out of stock": "স্টকে নেই", "In stock": "স্টকে আছে", New: "নতুন", Offer: "অফার", "This product is out of stock right now.": "এই পণ্যটি এখন স্টকে নেই।", "A gift order for just this product": "শুধু এই পণ্যটির জন্য গিফ্ট অর্ডার", Includes: "এতে আছে", "Add to gift draft": "গিফ্ট ড্রাফটে যোগ করুন", "Added to your gift draft.": "আপনার গিফ্ট ড্রাফটে যোগ হয়েছে।", "Continue to gift order": "গিফ্ট অর্ডারে এগিয়ে যান", "Your text": "আপনার লেখা", "Picture link": "ছবির লিংক", Customisation: "কাস্টমাইজেশন", "What should be written?": "কী লেখা হবে?", "Paste a link to your picture": "আপনার ছবির লিংক দিন", "Upload your picture to Google Drive or any site, then paste its link here. You can also send it to us on WhatsApp.": "ছবিটি Google Drive বা অন্য কোথাও আপলোড করে লিংকটি এখানে দিন। চাইলে WhatsApp-এও পাঠাতে পারেন।", "Gift order for this product. A 7% curation charge is added to the total.": "এই পণ্যের গিফ্ট অর্ডার। মোটের সাথে ২% কিউরেশন চার্জ যোগ হবে।", "Please write your text.": "আপনার লেখা দিন।", "Please paste a valid picture link.": "সঠিক ছবির লিংক দিন।", "My Gift": "আমার গিফ্ট", "Your gift draft is empty. Open the Gift page and tap Add to gift draft.": 'আপনার গিফ্ট ড্রাফট খালি। গিফ্ট পেজ খুলে "গিফ্ট ড্রাফটে যোগ করুন" চাপুন।', "Your gift draft is empty.": "আপনার গিফ্ট ড্রাফট খালি।", Total: "মোট", Less: "কম", More: "বেশি", "Who is this gift for?": "এই গিফ্টটি কার জন্য?", "Send to me": "আমাকে পাঠান", "Send to relative": "আত্মীয়কে পাঠান", "Use my name, number and address": "আমার নাম, নম্বর ও ঠিকানা ব্যবহার করুন", "Enter the receiver’s details": "প্রাপকের তথ্য দিন", "Receiver name": "প্রাপকের নাম", "Receiver number": "প্রাপকের নম্বর", Occasion: "উপলক্ষ", "Birthday, Anniversary…": "জন্মদিন, বিবাহবার্ষিকী…", "Needed from (date)": "কবে থেকে লাগবে (তারিখ)", "Needed by (last date)": "শেষ কবে লাগবে (তারিখ)", "Receiver address": "প্রাপকের ঠিকানা", "Saved address": "সংরক্ষিত ঠিকানা", "Gift style": "গিফ্টের ধরন", Regular: "সাধারণ", "Surprise (the receiver should not know before delivery)": "সারপ্রাইজ (ডেলিভারির আগে প্রাপক যেন না জানেন)", "Delivery type": "ডেলিভারির ধরন", "Choose delivery type": "ডেলিভারির ধরন বেছে নিন", "Delivery area": "ডেলিভারি এলাকা", "Inside Dhaka": "ঢাকার ভেতরে", "Outside Dhaka": "ঢাকার বাইরে", "Gift curation rules": "গিফ্ট কিউরেশনের নিয়ম", Payment: "পেমেন্ট", "Full payment": "পুরো পেমেন্ট", "Half payment": "অর্ধেক পেমেন্ট", bKash: "বিকাশ", "Send Money": "সেন্ড মানি", "Coming soon": "শীঘ্রই আসছে", "Send Money on bKash to": "এই নম্বরে বিকাশে সেন্ড মানি করুন", "Amount to send:": "পাঠানোর পরিমাণ:", "bKash Transaction ID": "বিকাশ ট্রানজ্যাকশন আইডি", "Place order": "অর্ডার নিশ্চিত করুন", "Card payment is coming soon. Please use bKash for now.": "কার্ড পেমেন্ট শীঘ্রই আসছে। এখন বিকাশ ব্যবহার করুন।", "Order received": "অর্ডার পাওয়া গেছে", "Thank you! We will check your payment and start processing your order. You can follow it in My Orders.": 'ধন্যবাদ! আমরা আপনার পেমেন্ট যাচাই করে গিফ্ট প্রস্তুত শুরু করব। "আমার অর্ডার"-এ অবস্থা দেখতে পারবেন।', "Thank you! We will call you to confirm your order. You pay cash on delivery. You can follow it in My Orders.": 'ধন্যবাদ! আমরা অর্ডার নিশ্চিত করতে আপনাকে ফোন করব। ডেলিভারির সময় ক্যাশে পেমেন্ট করবেন। "আমার অর্ডার"-এ অবস্থা দেখতে পারবেন।', "Send order details on WhatsApp": "WhatsApp-এ অর্ডারের তথ্য পাঠান", "My Orders": "আমার অর্ডার", "Review and pay": "দেখে নিন ও পেমেন্ট করুন", "Receiver details": "প্রাপকের তথ্য", "Items total:": "পণ্যের মোট:", "Curation charge:": "কিউরেশন চার্জ (২%):", "Total:": "মোট:", "Total to pay on delivery:": "ডেলিভারির সময় মোট পরিশোধ:", "Payment:": "পেমেন্ট:", "Surprise gift": "সারপ্রাইজ গিফ্ট", "Enter the receiver name.": "প্রাপকের নাম দিন।", "Enter a valid receiver number.": "প্রাপকের সঠিক নম্বর দিন।", "Enter the occasion.": "উপলক্ষ লিখুন।", "Choose both dates.": "দুটি তারিখই বেছে নিন।", "The first date cannot be in the past.": "প্রথম তারিখ আগের দিন হতে পারবে না।", "The last date cannot be before the first date.": "শেষ তারিখ প্রথম তারিখের আগে হতে পারবে না।", "Enter the receiver address.": "প্রাপকের ঠিকানা দিন।", "Choose a delivery type.": "ডেলিভারির ধরন বেছে নিন।", "Please agree to the rules first.": "আগে নিয়মগুলোতে সম্মত হন।", "Enter the bKash Transaction ID (letters and numbers).": "বিকাশ ট্রানজ্যাকশন আইডি দিন (অক্ষর ও সংখ্যা)।", "Placing your order…": "অর্ডার করা হচ্ছে…", "bKash number copied.": "বিকাশ নম্বর কপি হয়েছে।", Name: "নাম", Phone: "ফোন", Address: "ঠিকানা", "Enter your name.": "আপনার নাম দিন।", "Enter a valid phone number.": "সঠিক ফোন নম্বর দিন।", "Enter your address.": "আপনার ঠিকানা দিন।", "Enter a valid WhatsApp number.": "সঠিক WhatsApp নম্বর দিন।", "Pay on delivery": "ডেলিভারির সময় পরিশোধ", "Waiting for confirmation": "নিশ্চিতকরণের অপেক্ষায়", "Collecting items": "পণ্য সংগ্রহ চলছে", "Crafting your gift": "আপনার গিফ্ট তৈরি হচ্ছে", "Ready to dispatch": "পাঠানোর জন্য প্রস্তুত", "On delivery": "ডেলিভারির পথে", Delivered: "ডেলিভারি হয়েছে", Received: "গ্রহণ করা হয়েছে", "There is an issue, we will contact you": "একটি সমস্যা হয়েছে, আমরা আপনার সাথে যোগাযোগ করব", Completed: "সম্পন্ন", Cancelled: "বাতিল", Processing: "প্রক্রিয়াধীন", "Gift order": "গিফ্ট অর্ডার", "Product order": "পণ্য অর্ডার", "Paid:": "পরিশোধ:", "· Due:": "· বাকি:", "Due:": "বাকি:", "Fully paid": "পুরো পরিশোধিত", "Extra charge:": "অতিরিক্ত চার্জ:", "No orders yet.": "এখনো কোনো অর্ডার নেই।", Surprise: "সারপ্রাইজ", "Needed:": "প্রয়োজন:", "Delivery:": "ডেলিভারি:", "Deliver to:": "পাঠানো হবে:", For: "প্রাপক:", "when you receive it.": "পণ্য হাতে পেলে।", "sent by bKash).": "বিকাশে পাঠানো)।", Urgent: "জরুরি", Cheapest: "সবচেয়ে সাশ্রয়ী", "Cash on delivery: pay": "ক্যাশ অন ডেলিভারি: পরিশোধ করুন", "Create your account": "অ্যাকাউন্ট তৈরি করুন", "Add your details to finish creating your account.": "অ্যাকাউন্ট তৈরি শেষ করতে আপনার তথ্য দিন।", "Signed in as": "লগইন করা আছে:", "WhatsApp number": "WhatsApp নম্বর", "More addresses (optional)": "আরও ঠিকানা (ঐচ্ছিক)", "Label (Home, Office…)": "লেবেল (বাসা, অফিস…)", "+ Add this address": "+ এই ঠিকানা যোগ করুন", "My account": "আমার অ্যাকাউন্ট", "Name, phone, address": "নাম, ফোন, ঠিকানা", "Chat with us": "আমাদের সাথে চ্যাট করুন", "Sign out": "সাইন আউট", "Login / Create account": "লগইন / অ্যাকাউন্ট খুলুন", "Google or email": "Google বা ইমেইল", "Continue with Google": "Google দিয়ে চালিয়ে যান", "Or use your email. We’ll send you a secure sign-in link. No password needed.": "অথবা ইমেইল ব্যবহার করুন। আমরা একটি নিরাপদ সাইন-ইন লিংক পাঠাব। পাসওয়ার্ড লাগবে না।", "Send sign-in link": "সাইন-ইন লিংক পাঠান", "Your email": "আপনার ইমেইল", "Finish your account to place orders.": "অর্ডার করতে আপনার অ্যাকাউন্ট সম্পূর্ণ করুন।", "Your account is ready.": "আপনার অ্যাকাউন্ট তৈরি হয়েছে।", "Saved.": "সংরক্ষিত হয়েছে।", "Create an account": "অ্যাকাউন্ট খুলুন", "Create an account to save your gift draft and place orders. You can also skip and just look around.": "গিফ্ট ড্রাফট সংরক্ষণ ও অর্ডার করতে অ্যাকাউন্ট খুলুন। চাইলে এড়িয়ে শুধু ঘুরে দেখতে পারেন।", "Login needed": "লগইন প্রয়োজন", "Please login or create an account to add items to your gift draft.": "গিফ্ট ড্রাফটে পণ্য যোগ করতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to place your order.": "অর্ডার করতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to see your notifications.": "নোটিফিকেশন দেখতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to write a comment.": "মন্তব্য লিখতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to order this as a gift.": "এটি গিফ্ট হিসেবে অর্ডার করতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to see your gift draft.": "গিফ্ট ড্রাফট দেখতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Please login or create an account to see your orders.": "অর্ডার দেখতে লগইন করুন বা অ্যাকাউন্ট খুলুন।", "Write your review first.": "আগে আপনার মন্তব্য লিখুন।", "Enter your email first.": "আগে আপনার ইমেইল দিন।", "Mark all read": "সব পড়া হয়েছে", "No notifications yet.": "এখনো কোনো নোটিফিকেশন নেই।", "Gift draft": "গিফ্ট ড্রাফট", "We made a gift draft for you. Open Draft to see it.": 'আমরা আপনার জন্য একটি গিফ্ট ড্রাফট তৈরি করেছি। দেখতে "ড্রাফট" খুলুন।', "Your order was cancelled.": "আপনার অর্ডার বাতিল করা হয়েছে।", "About us": "আমাদের সম্পর্কে", "Delivery info": "ডেলিভারি তথ্য", "Return and cancellation": "রিটার্ন ও বাতিল", "Privacy policy": "গোপনীয়তা নীতি", Contact: "যোগাযোগ", "Loading…": "লোড হচ্ছে…" }, BNP = [["Order #", "অর্ডার #", !1], ["Status: ", "অবস্থা: ", !0], ["Comments (", "মন্তব্য (", !1], ["My Gift (", "আমার গিফ্ট (", !1], ["We are checking your payment (", "আমরা আপনার পেমেন্ট যাচাই করছি (", !1], ["To: ", "প্রাপক: ", !1], ["Delivery (", "ডেলিভারি (", !1], ["Added to ", "যোগ হয়েছে: ", !1]];
 function trStr(str) {
   let k = str.trim();
   if (!k) return str;
@@ -2825,7 +2896,7 @@ $('poDel').innerHTML='<option value="">Choose delivery type</option>'+Object.key
 $('poN1').onclick=function(){var p=$('poP').value.replace(/\D/g,'');$('poMsg1').textContent=!$('poN').value.trim()?'Enter your name.':p.length<7?'Enter a valid phone number.':!$('poA').value.trim()?'Enter your address.':!$('poDel').value?'Choose delivery type.':'';if(!$('poMsg1').textContent)poStep(2)};
 $('poB2').onclick=function(){poStep(1)};$('poN2').onclick=function(){poStep(3)};$('poB3').onclick=function(){poStep(2)};
 new MutationObserver(function(){if(!$('porder').hidden)poStep(1)}).observe($('porder'),{attributes:true,attributeFilter:['hidden']});
-$('oN2').onclick=function(){if(!$('oAgree').checked){$('oMsgR').textContent='Please agree to the rules first.';return}$('oMsgR').textContent='';renderPayChoices();oShow('paym')};
+$('oN2').onclick=function(){if(ordList().some(function(i){return !coDone(i)})){$('oMsgR').textContent='Please give the customisation for every marked product.';return}if(ordState.kind==='gift'&&!$('oAgree').checked){$('oMsgR').textContent='Please agree to the rules first.';return}$('oMsgR').textContent='';renderPayChoices();oShow('paym')};
 $('oB2').onclick=function(){oShow('form')};$('oB3').onclick=function(){oShow('pay')};
 $('oBack').addEventListener('click',function(e){if(ordState&&ordState.view==='paym'){e.stopImmediatePropagation();oShow('pay')}},true);
 $('poBack').addEventListener('click',function(e){var n=!$('poPayP').hidden?2:!$('poRev').hidden?1:0;if(n&&$('poDone').hidden){e.stopImmediatePropagation();poStep(n)}},true);
