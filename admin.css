@@ -725,3 +725,14 @@ body.isstaff #infoLinks,body.isstaff #foot{display:none!important}
 body.isstaff #mepanel .nhead,body.isstaff #meBody [data-me="signout"]{display:none!important}
 #pmOrders #soChips{flex:none}
 #pmOrders #soTabs{margin:0}
+
+/* no menu button in the header for owner and staff */
+body.isstaff #menuBtn{display:none!important}
+#mTools{display:none;position:sticky;top:var(--hdrh,0px);z-index:40;background:var(--bg);padding:8px 10px}
+body.matmode #mTools{display:block}
+.mrow{display:flex;gap:8px}.mrow button{flex:none;min-width:48px}#mFind{display:grid;place-items:center}
+body:has(#matCats[hidden]) #mFilter{display:none}
+#matCats{display:none!important}
+body #mTools #staffMenu:not([hidden]){display:block!important;position:absolute;left:10px;right:auto;top:100%;max-height:60vh;overflow:auto}
+/* Team fits the screen */
+#team .nbody{overflow-x:hidden;overflow-wrap:anywhere}#team .nbody div{flex-wrap:wrap;min-width:0}#team select{max-width:100%}

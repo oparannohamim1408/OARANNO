@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OPARANNO">
-<link rel="stylesheet" href="admin.css?v=7">
+<link rel="stylesheet" href="admin.css?v=8">
 </head>
 <body>
 
@@ -162,7 +162,7 @@
   <div class="card" id="detailcard" hidden><div id="detailcontent"></div><button type="button" class="ghost" id="closedetail">Close details</button></div>
   <section id="matpage" hidden>
       <div id="matMenu" hidden></div>
-      <div id="matHead" hidden><button type="button" class="ghost" id="matBack">&larr; Materials</button> <button type="button" class="ghost" id="mAdd">+ Add</button> <button type="button" class="ghost" id="mFind" aria-label="Search">🔍</button><div id="mBar" hidden><input id="mQ" placeholder="Search" aria-label="Search"><button type="button" class="ghost" id="mCam" aria-label="Search by picture">📷</button></div><h2 id="matTitle" style="margin:10px 0 6px;font-size:1.15rem"></h2><div class="cchips" id="matCats" hidden></div><p class="hint" id="matCatsNote" hidden></p></div>
+      <div id="matHead" hidden><div id="mTools"><div class="mrow"><button type="button" class="ghost" id="matBack" aria-label="Back">&larr;</button><button type="button" class="ghost" id="mFilter" aria-label="Filter" aria-expanded="false">≡</button><button type="button" class="ghost" id="mAdd">+ Add</button><button type="button" class="ghost" id="mFind" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div><div id="mBar" hidden><input id="mQ" placeholder="Search" aria-label="Search"><button type="button" class="ghost" id="mCam" aria-label="Search by picture">📷</button></div></div><h2 id="matTitle" style="margin:10px 0 6px;font-size:1.15rem"></h2><div class="cchips" id="matCats" hidden></div><p class="hint" id="matCatsNote" hidden></p></div>
       <div id="matList" hidden></div>
     </section>
     <div class="card" id="listcard">
@@ -3760,6 +3760,17 @@ $('matBack').addEventListener('click',function(){$('mBar').hidden=true;$('mQ').v
 function navMark(k){document.querySelectorAll('#bnav [data-bn]').forEach(function(b){b.classList.toggle('act',b.dataset.bn===k)})}
 $('bnav').addEventListener('click',function(e){const b=e.target.closest('[data-bn]');if(b){navMark(b.dataset.bn);$('mBar').hidden=true;$('mQ').value=''}},true);
 navMark('home');
+
+/* Materials toolbar sits under the header; its filter is the category and tag menu */
+$('app').insertBefore($('mTools'),$('matpage'));
+$('mTools').appendChild($('staffMenu'));
+$('mFilter').addEventListener('click',function(e){e.stopPropagation();const open=$('staffMenu').hidden;fSync();$('staffMenu').hidden=!open;this.setAttribute('aria-expanded',String(open))});
+/* back from a page opened in Me returns to the Me list */
+let fromMe=false;
+$('meBody').addEventListener('click',function(e){const b=e.target.closest('[data-me]');fromMe=!!b&&['login','signout','wa'].indexOf(b.dataset.me)<0},true);
+$('meBody').addEventListener('click',function(e){if(e.target.closest('[data-info]'))fromMe=false},true);
+document.addEventListener('click',function(e){if(fromMe&&e.target.closest('.npanel .nhead button.bic')&&!document.querySelector('.npanel:not([hidden])')){fromMe=false;openMe()}});
+$('bnav').addEventListener('click',function(){fromMe=false},true);
 function syncNavH(){var n=document.getElementById('bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
 </script>
