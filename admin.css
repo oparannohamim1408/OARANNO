@@ -748,3 +748,12 @@ img.dav{width:40px;height:40px;object-fit:cover}
 .addn{display:flex;gap:8px;margin:8px 0}.addn input{flex:1;min-width:0}
 .nt{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
 #ovBody .tabs button{flex:1}
+
+/* order page: totals, payment and extra charge, bottom actions */
+.sums .fact{display:flex;justify-content:space-between;margin-bottom:4px}
+.paybars,.ovend{display:flex;gap:8px;margin:12px 0}.paybars button,.ovend button{flex:1;padding:12px 4px}
+.paybars button{background:#C20019;color:#fff}
+.ovend{border:0;padding:0;background:none;box-shadow:none}
+#odDlg{width:min(92%,420px);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text)}#odDlg::backdrop{background:#000a}
+#odForm :is(select,input,button){display:block;width:100%;box-sizing:border-box;margin-top:8px}
+#odDlg [hidden]{display:none}
