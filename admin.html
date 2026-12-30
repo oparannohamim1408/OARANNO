@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OPARANNO">
-<link rel="stylesheet" href="admin.css?v=10">
+<link rel="stylesheet" href="admin.css?v=11">
 </head>
 <body>
 
@@ -102,7 +102,7 @@
   </header>
   <section id="dash" hidden aria-label="Dashboard">
     <h2 class="dh">How’s going</h2><div class="dcharts" id="dCharts"></div>
-    <div id="dBoxes"></div><div class="dtabs" id="dTabs"></div><div class="dtabs" id="dFilters" hidden><button type="button" data-u aria-pressed="false">Urgent</button><button type="button" data-f="Ready" aria-pressed="false">Ready</button><button type="button" data-f="NotFound" aria-pressed="false">NotFound</button><select id="dCust" aria-label="Filter by Customer"></select></div><div id="dList"></div>
+    <div id="dBoxes"></div><div class="dtabs" id="dTabs"></div><div class="dtabs" id="dFilters" hidden><button type="button" data-u aria-pressed="false">Urgent</button><button type="button" data-f="Ready" aria-pressed="false">Ready</button><button type="button" data-f="NotFound" aria-pressed="false">NotFound</button><select id="dCust" aria-label="Filter by Customer"></select></div><div id="dList"></div><div id="dTop"></div>
     <button type="button" class="ghost" id="dProducts">Product list</button>
     <dialog id="dSheet" aria-labelledby="dWho"><div class="dhead"><b id="dWho"></b><button type="button" id="dClose" aria-label="Close">✕</button></div><div id="dItem"></div><div class="dsts" id="dSts"></div><textarea id="dNote" placeholder="Note" aria-label="Note"></textarea><button type="button" id="dSave">Save note</button><p id="dMsg" role="status"></p></dialog>
   </section>
@@ -602,7 +602,7 @@
 
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,updatePassword,updateProfile,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,setDoc,updateDoc,writeBatch,onSnapshot,query,where,orderBy,deleteDoc,arrayUnion,runTransaction,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,setDoc,updateDoc,writeBatch,onSnapshot,query,where,orderBy,deleteDoc,arrayUnion,runTransaction,getDocs,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getStorage,ref as sref,uploadBytesResumable,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 // ====== Firebase settings for the "oparanno" project ======
@@ -1969,6 +1969,7 @@ $('gpSkip').addEventListener('click',function(){giftSkipped=true;pendingAdd=null
 
 /* ----- draft ----- */
 function addToDraft(it,qty,text,pic){
+  countProduct(it&&(it.pid||it.id),'adds');
   if(canAdd()&&!draftFor){gToast('Staff accounts cannot make a gift draft. Use a customer account.');hideGSheet();return}
   if(!user){hideGSheet();pendingAdd={it:it,qty:qty,text:text,pic:pic};showGPop('login');return}
   if(!cust&&!draftFor){hideGSheet();pendingAdd={it:it,qty:qty,text:text,pic:pic};openAcct('new');return}
@@ -2058,7 +2059,7 @@ $('seList').addEventListener('click',async function(e){
 
 
 /* ---------- Orders ---------- */
-let ordersAll=[],myOrders=[],unsubOrders=null,unsubMyOrders=null,newOrderCount=0,ordState={view:'send',to:'me',payType:'full',method:'bkash',busy:false},soFilter='placed';
+let ordersAll=[],myOrders=[],unsubOrders=null,unsubMyOrders=null,newOrderCount=0,ordState={view:'send',to:'me',payType:'full',method:'bkash',busy:false},soFilter='';
 const BKASH_NUMBER='01342054583';
 const DELIVERY={
   urgent:{label:'Urgent',days:'1-2 days',charge:600},
@@ -2344,7 +2345,7 @@ function ovDraw(){
   const st=normStatus(o),stages=stagesOf(o),next=stages[stages.indexOf(st)+1],code=o.id.slice(-5).toUpperCase(),marks=o.marks||[],pics=o.giftPics||[];
   const keep=$('ovBody').querySelector('details'),wasOpen=keep&&keep.open;
   const fact=function(k,v){return '<div class="fact"><span>'+k+'</span><b>'+esc(v||'–')+'</b></div>'};
-  const notes=function(list,who){return (list||[]).map(function(n){return '<div class="nt"><b>'+esc(n.by)+'</b> <small>'+who+'</small><br>'+esc(n.text)+'<br><small>'+esc(new Date(n.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</small></div>'}).join('')};
+  const notes=function(list,who){return (list||[]).map(function(n){return '<div class="nt"><b>'+esc(n.by)+'</b> <small>'+who+'</small><br>'+esc(n.text)+(n.kind?' <button type="button" data-undo="'+n.at+'">Delete</button>':'')+'<br><small>'+esc(new Date(n.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</small></div>'}).join('')};
   const addNote=function(k,label){return '<div class="addn"><input data-note="'+k+'" placeholder="'+label+'" aria-label="'+label+'"><button type="button" data-addnote="'+k+'">Add</button></div>'};
   $('ovBody').innerHTML='<div class="ovr"><button type="button" data-ov="back" aria-label="Back">←</button><b class="grow" data-ov="copy">#'+esc(code)+' ⧉</b>'+(o.customerPhone?'<a href="'+esc(waHref(o.customerPhone,orderWaText(o,code)))+'" target="_blank" rel="noopener noreferrer">Chat with Sender</a>':'')+'</div>'
     +'<div class="ovr">'+custDp(o)+'<b class="grow">'+esc(o.customerName||'Customer')+'</b><b>'+esc(money(grand(o)))+'</b></div>'
@@ -2355,12 +2356,11 @@ function ovDraw(){
     +'<div class="pics">'+pics.map(function(p,i){return '<figure><img src="'+esc(p)+'" alt="Gift photo"><button type="button" data-del="'+i+'" aria-label="Remove">✕</button></figure>'}).join('')+(pics.length<4?'<label class="up">Upload Image<input type="file" accept="image/*" data-ov="pic" hidden></label>':'')+'</div>'
     +'<h3>Delivery Details <small>'+esc(money(Number(o.deliveryCharge)||0))+'</small></h3><div class="facts">'
     +fact('Type',delivLabel(o))+fact('Occasion',o.occasion)+fact('Date from',o.dateFrom&&fmtDay(o.dateFrom))+fact('To',o.dateTo&&fmtDay(o.dateTo))+fact('R. Name',o.receiverName)+fact('R. Phone',o.receiverPhone)+fact('Address',o.address)+fact('Relationship',o.forWhom||(o.sendTo==='me'?'Self':'Relative'))+fact('Surprise?',o.surprise?'Yes':'No')+'</div>'
-    +'<h3>Items &amp; Materials</h3>'+(o.items||[]).map(function(it,n){const p=it.pic||draftLookup(it).photo;return '<div class="ovr item">'+(p?'<img src="'+esc(p)+'" alt="">':'')+'<span class="grow"><b>'+esc(it.name)+'</b><br>'+esc(it.text||'')+'<br><select data-pstat="'+n+'" aria-label="Item mark"><option value="">+ Mark</option>'+['Crafting','Making','NotFound','OnDesign','OnlineOrder','Purchased','Ready'].map(function(s){return '<option'+(it.pstat===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select></span><span>'+esc(money(Number(it.price)||0))+'<br>×'+(Number(it.qty)||1)+'</span></div>'}).join('')
+    +'<h3>Items &amp; Materials</h3>'+(o.items||[]).map(function(it,n){const p=it.pic||draftLookup(it).photo;return '<div class="ovr item" role="button" tabindex="0" data-item="'+n+'">'+(p?'<img src="'+esc(p)+'" alt="">':'')+'<span class="grow"><b>'+esc(it.name)+'</b><br>'+esc(it.text||'')+(it.pstat?' <em class="ostat">'+esc(it.pstat)+'</em>':'')+'</span><span>'+esc(money(Number(it.price)||0))+'<br>×'+(Number(it.qty)||1)+'</span></div>'}).join('')
     +'<div class="sums">'+fact('Items total',money(Number(o.itemsTotal)||0))+(oType(o)==='gift'?fact('Curation charge',money(Number(o.curationCharge)||0)):'')+fact('Delivery',money(Number(o.deliveryCharge)||0))+(Number(o.extraCharge)>0?fact('Extra charge',money(o.extraCharge)):'')+fact('Total amount',money(grand(o)))+'</div>'
     +(o.txnId?'<p>Customer sent '+esc(money(Number(o.payAmount)||0))+' by '+esc(payName(o))+' · Transaction ID: <b>'+esc(o.txnId)+'</b></p>':'')
     +addNote('teamNotes','Add note for us')+addNote('publicNotes','Add note for all')
     +'<h3>Notes</h3>'+(notes(o.teamNotes,'for us')+notes(o.publicNotes,'for all')||'<p class="hint">Nothing else</p>')
-    +(next&&st!=='cancelled'?'<label class="slide">Slide to: '+esc(stageLabel(next))+'<input type="range" min="0" max="100" value="0" data-ov="slide"></label>':'')
     +'<div class="paybars"><button type="button" data-dlg="pay">Payment</button><button type="button" data-dlg="extra">Extra charge</button></div>'
     +'<div class="ocard ovend" data-id="'+esc(o.id)+'"><button type="button" data-oa="slip">Print</button><button type="button" data-oa="print">Invoice</button>'+(st!=='cancelled'?'<button type="button" data-oa="cancel">Cancel</button>':'')+'</div>';
 }
@@ -2393,7 +2393,7 @@ $('odForm').addEventListener('submit',async function(e){
   e.preventDefault();const o=ovOrder(),amt=parseFloat($('odAmt').value);if(!o||!(amt>0))return;
   const pay=dlgKind==='pay',why=$('odWhy').value.trim();
   const text=pay?'Payment received: '+money(amt)+' by '+$('odWay').value:'Extra charge '+money(amt)+': '+why;
-  const patch={publicNotes:(o.publicNotes||[]).concat([{by:(user&&(user.displayName||user.email))||'Team',text:text,at:Date.now()}])};
+  const patch={publicNotes:(o.publicNotes||[]).concat([{by:(user&&(user.displayName||user.email))||'Team',text:text,at:Date.now(),kind:dlgKind,amt:amt}])};
   if(pay)patch.paidAmount=(Number(o.paidAmount)||0)+amt;
   else{patch.extraCharge=(Number(o.extraCharge)||0)+amt;patch.extraNote=(o.extraNote?o.extraNote+'; ':'')+why+' '+money(amt)}
   $('odSave').disabled=true;
@@ -2417,7 +2417,7 @@ $('soList').addEventListener('click',function(e){
 $('soTabs').addEventListener('change',function(e){soType=e.target.value;soFilter='';renderStaffOrders()});
 $('soTabs').addEventListener('click',function(e){
   const b=e.target.closest('button[data-st]');if(!b)return;
-  soType=b.getAttribute('data-st');soFilter='placed';renderStaffOrders();
+  soType=b.getAttribute('data-st');soFilter='';renderStaffOrders();
 });
 $('soChips').addEventListener('click',function(e){
   const b=e.target.closest('button[data-so]');if(!b)return;
@@ -2755,6 +2755,7 @@ function closePDetail(){
   pdItem=null;pdComments=[];syncOverflow();
 }
 function openPDetail(id,tries){
+  if(!tries)countProduct(id,'views');
   const p=prods.find(function(x){return x.id===id});
   if(!p){if((tries||0)<6)setTimeout(function(){openPDetail(id,(tries||0)+1)},600);return}
   pdItem=p;
@@ -3565,6 +3566,7 @@ var dashOff,dTab,dCur,dFlt,dUrg,dName;
 function dUrgent(o){const t=new Date(o.dateFrom||'').getTime();return t-Date.now()<=2*864e5}
 function dashWanted(){return (role==='owner'||role==='staff')&&$('matpage').hidden&&$('addcard').hidden}
 function renderDash(){
+  if(dashWanted())renderTop();
   const on=dashWanted();
   $('dash').hidden=!on;$('app').classList.toggle('dashon',on);
   if(!on)return;
@@ -3577,7 +3579,8 @@ function renderDash(){
   $('dBoxes').innerHTML='<div class="boards">'+[['new','New Orders',['placed']],['prep','Preparing',['collection','crafting','processing']],['deliv','On delivery',['ondelivery']],['rev','Revise',['receive']]].map(function(x){return '<button type="button" data-d="'+x[0]+'"><b>'+num(x[2])+'</b><span>'+x[1]+'</span></button>'}).join('')+'</div><small>All time</small><div class="totals">'+[[done,'Completed'],[gone,'Cancelled'],[late,'Expired']].map(function(x){const p=Math.round(x[0]/all*100);return '<div><b>'+x[0]+'</b> '+p+'%<br>'+x[1]+'<i style="width:'+p+'%"></i></div>'}).join('')+'</div>';
   $('dTabs').innerHTML=[['new','New'],['prep','Preparing'],['hold','Hold'],['col','Collection']].map(function(t){return '<button type="button" data-d="'+t[0]+'" aria-pressed="'+(t[0]===dTab)+'">'+t[1]+'</button>'}).join('');
   const want={new:['placed'],prep:['collection','crafting','processing'],hold:['issues'],col:['collection','processing'],deliv:['ondelivery'],rev:['receive']}[dTab];
-  const list=ordersAll.filter(function(o){return want.indexOf(o.status)>=0});
+  const held=function(o){return (o.marks||[]).indexOf('Hold')>=0&&['delivered','cancelled','archived'].indexOf(o.status)<0};
+  const list=ordersAll.filter(function(o){return dTab==='hold'?held(o):want.indexOf(o.status)>=0&&!((dTab==='new'||dTab==='prep')&&held(o))});
   let out='';
   $('dFilters').hidden=dTab!=='col';
   if(dTab==='col'){
@@ -3635,7 +3638,7 @@ async function dPatch(patch){
   const o=ordersAll.find(function(x){return x.id===dCur.id});if(!o)return;
   const list=o.items.map(function(it,n){return n===dCur.n?Object.assign({},it,patch):it});
   $('dMsg').textContent='Saving…';
-  try{await updateDoc(doc(db,'orders',o.id),{items:list,updatedAt:Date.now()});o.items=list;$('dMsg').textContent='Saved.';dOpen();renderDash()}
+  try{await updateDoc(doc(db,'orders',o.id),{items:list,updatedAt:Date.now()});o.items=list;$('dMsg').textContent='Saved.';dOpen();renderDash();if(!$('oview').hidden)ovDraw()}
   catch(err){$('dMsg').textContent='Could not save: '+niceErr(err)}
 }
 $('dCust').addEventListener('change',function(){dName=$('dCust').value;renderDash()});
@@ -3811,6 +3814,42 @@ $('meBody').addEventListener('click',function(e){const b=e.target.closest('[data
 $('meBody').addEventListener('click',function(e){if(e.target.closest('[data-info]'))fromMe=false},true);
 document.addEventListener('click',function(e){if(fromMe&&e.target.closest('.npanel .nhead button.bic')&&!document.querySelector('.npanel:not([hidden])')){fromMe=false;openMe()}});
 $('bnav').addEventListener('click',function(){fromMe=false},true);
+
+/* order page: item pop-up and removing a wrong payment or charge */
+document.body.appendChild($('dSheet'));
+$('ovBody').addEventListener('click',function(e){
+  const o=ovOrder();if(!o)return;
+  const it=e.target.closest('[data-item]'),u=e.target.closest('[data-undo]');
+  if(it){dCur={id:o.id,n:Number(it.dataset.item)};dOpen();$('dNote').value=o.items[dCur.n].pnote||'';$('dMsg').textContent='';$('dSheet').showModal()}
+  if(u){
+    if(u.textContent!=='Sure?'){u.textContent='Sure?';return}
+    const n=(o.publicNotes||[]).find(function(x){return String(x.at)===u.dataset.undo});if(!n)return;
+    const patch={publicNotes:o.publicNotes.filter(function(x){return x!==n})};
+    if(n.kind==='pay')patch.paidAmount=Math.max(0,(Number(o.paidAmount)||0)-n.amt);
+    else patch.extraCharge=Math.max(0,(Number(o.extraCharge)||0)-n.amt);
+    ovSave(patch);
+  }
+});
+/* dashboard: most viewed, best selling, most added */
+var topTab,pStats;
+function countProduct(id,key){
+  if(!id||role==='owner'||role==='staff')return;
+  const p={};p[key]=increment(1);setDoc(doc(db,'productStats',id),p,{merge:true}).catch(function(){});
+}
+function renderTop(){
+  if(!topTab)topTab='sold';
+  if(!pStats){pStats={};getDocs(collection(db,'productStats')).then(function(s){s.docs.forEach(function(d){pStats[d.id]=d.data()});renderTop()}).catch(function(){})}
+  const n={};
+  if(topTab==='sold'){
+    ordersAll.forEach(function(o){if(o.status!=='cancelled')(o.items||[]).forEach(function(i){const p=eProd(i.name);if(p)n[p.id]=(n[p.id]||0)+(Number(i.qty)||1)})});
+    items.forEach(function(p){const s=soldOf(p.id);if(s)n[p.id]=(n[p.id]||0)+s});
+  }else items.forEach(function(p){const v=pStats[p.id]&&pStats[p.id][topTab];if(v)n[p.id]=v});
+  const rows=items.filter(function(p){return n[p.id]}).sort(function(a,b){return n[b.id]-n[a.id]}).slice(0,10);
+  const unit={views:'views',sold:'sold',adds:'added'}[topTab];
+  $('dTop').innerHTML='<div class="dtabs toptabs">'+[['views','Most viewed'],['sold','Best selling'],['adds','Most added']].map(function(t){return '<button type="button" data-top="'+t[0]+'" aria-pressed="'+(t[0]===topTab)+'">'+t[1]+'</button>'}).join('')+'</div>'
+    +(rows.map(function(p,i){return '<div class="toprow"><i>'+(i+1)+'</i>'+(p.photo?'<img src="'+esc(p.photo)+'" alt="">':'<span></span>')+'<span class="grow">'+esc(p.name)+'<br><small>Product</small></span><span><b>'+n[p.id]+'</b><br><small>'+unit+'</small></span></div>'}).join('')||'<p class="hint">Nothing else</p>');
+}
+$('dTop').addEventListener('click',function(e){const b=e.target.closest('[data-top]');if(b){topTab=b.dataset.top;renderTop()}});
 function syncNavH(){var n=document.getElementById('bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
 </script>

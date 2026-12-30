@@ -757,3 +757,9 @@ img.dav{width:40px;height:40px;object-fit:cover}
 #odDlg{width:min(92%,420px);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text)}#odDlg::backdrop{background:#000a}
 #odForm :is(select,input,button){display:block;width:100%;box-sizing:border-box;margin-top:8px}
 #odDlg [hidden]{display:none}
+
+/* item pop-up, product ranking */
+.item[role=button]{cursor:pointer}
+.toptabs{flex-wrap:nowrap}.toptabs button{flex:1;padding:8px 2px}
+.toprow{display:flex;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line)}.toprow i{font-style:normal;font-weight:700;width:20px}
+.toprow img,.toprow>span:empty{width:48px;height:48px;object-fit:cover;border-radius:12px}
