@@ -490,7 +490,7 @@ function rebuild() {
   }), setStatus(loadErr ? "Problem: " + loadErr : ""), render();
 }
 var curCat = "";
-var CATS = {flower:'Flower Bouquet',perfume:'Fragrance',cosmetics:'Cosmetics',personalised:'Personalized',gadgets:'Gadgets',clothes:'Clothes',Royals:"Royals",edibles:'Edibles'};
+var CATS = {flower:'Flower Bouquet',perfume:'Fragrance',cosmetics:'Cosmetics',customize:'Personalized',gadgets:'Gadgets',clothes:'Clothes',Royals:"Royals",edibles:'Edibles'};
 var CAT_LABELS = Object.assign({gift:'Gift',trending:'Trending'}, CATS);
 function inCat(p,c){return c==='trending'?!!p.trending:(c==='none'?!p.category:p.category===c)}
 function ordKey(){return curCat==='trending'?'trendOrder':'sortOrder'}
@@ -1647,10 +1647,13 @@ $("oSum").addEventListener("click",function(e){
   if(total>CU_MAX){$("oMsgR").textContent="One order can carry at most "+CU_MAX+" pictures. Please order some items separately.";return}
   cuOpen({title:i.name,boxes:need.pics,needText:need.text,text:i.custText,pics:(i.custPics||[]).slice(0,need.pics),limit:Math.min(130000,Math.floor(650000/Math.max(1,total))),save:function(text,pics){i.custText=need.text?text:"";i.custPics=pics;$("oMsgR").textContent="";renderPay()}});
 });
+var rvDone={};
+function odReviewed(o,i){var k=o.id+"_"+i.id,mark=function(){var n=o.items.indexOf(i),b=$("odetail").querySelector('[data-rv="'+n+'"]');if(b&&rvDone[k]){b.textContent="Review deya hoyeche";b.disabled=true}};
+ if(k in rvDone){setTimeout(mark);return}rvDone[k]=false;getDoc(doc(db,"comments",k)).then(function(s){rvDone[k]=s.exists();mark()}).catch(function(){delete rvDone[k]})}
 function odReview(o,item){
   if(!user)return;
   cuOpen({title:"Review: "+item.name,review:true,stars:0,boxes:2,needText:true,pics:[],limit:90000,save:async function(text,pics){
-    try{await setDoc(doc(db,"comments",o.id+"_"+item.id),{orderId:o.id,productId:item.id,uid:user.uid,name:cust&&cust.name||"Customer",text:text,rating:this.stars||cu.stars,photos:pics,createdAt:Date.now()});gToast("Thank you for your review.");}catch(err){if(err&&err.code==="permission-denied")throw new Error("you may have reviewed this product already");throw err}
+    try{await setDoc(doc(db,"comments",o.id+"_"+item.id),{orderId:o.id,productId:item.id,uid:user.uid,name:cust&&cust.name||"Customer",text:text,rating:this.stars||cu.stars,photos:pics,createdAt:Date.now()});gToast("Thank you for your review.");rvDone[o.id+"_"+item.id]=true;odDraw();}catch(err){if(err&&err.code==="permission-denied")throw new Error("you may have reviewed this product already");throw err}
   }});
 }
 /* ---------- My Orders: list and detail ---------- */
@@ -1691,7 +1694,7 @@ function odDraw(){
     var d=t?new Date(t):null;
     return '<li class="'+(n<cur||done?'done':n===cur?'now':'')+'"><i></i><span>'+s[0]+'</span><small>'+(d?esc(d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))+'<br>'+esc(d.toLocaleDateString(void 0,{day:"numeric",month:"short"})):'—')+'</small></li>'}).join("")+'</ol>';
   h+='</div>';
-  var ph=(o.photos||[]).filter(Boolean);
+  var ph=(o.photos||o.giftPics||[]).filter(Boolean);
   h+='<div class="obox"><h3>Pictures</h3>'+(ph.length?'<div class="ophotos">'+ph.map(function(u){return '<img src="'+esc(u)+'" alt="Order picture">'}).join("")+'</div>':'<p class="hint">Pictures of your order will show here once our team adds them.</p>')+'</div>';
   h+='<div class="otabs"><button type="button" data-tab="inv" class="'+(odTab==="inv"?'on':'')+'">Invoice</button><button type="button" data-tab="del" class="'+(odTab==="del"?'on':'')+'">Delivery</button></div><div class="obox">';
   if(odTab==="inv"){
@@ -1704,6 +1707,7 @@ function odDraw(){
         if(c.pics.length)x+='<div class="ocpics">'+c.pics.map(function(u){return /^(data:image|https?:)/.test(u)?'<img src="'+esc(u)+'" alt="Your picture">':esc(u)}).join("")+'</div>';
       }
       if(done&&i.type==="product"&&(o.productIds||[]).indexOf(i.id)>=0)x+='<button type="button" class="ocust" data-rv="'+n+'">Give review</button>';
+      if(done&&i.type==="product")odReviewed(o,i);
       return x+'</div></div>';
     }).join("");
     if(Number(o.promoOff)>0)h+=odLine("Promo "+esc(o.promoCode||""),"−"+esc(money(o.promoOff)));
