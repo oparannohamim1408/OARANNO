@@ -763,3 +763,13 @@ img.dav{width:40px;height:40px;object-fit:cover}
 .toptabs{flex-wrap:nowrap}.toptabs button{flex:1;padding:8px 2px}
 .toprow{display:flex;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line)}.toprow i{font-style:normal;font-weight:700;width:20px}
 .toprow img,.toprow>span:empty{width:48px;height:48px;object-fit:cover;border-radius:12px}
+
+/* order editing */
+#ovBody .xdel{width:30px;height:30px;padding:0;border-radius:50%;background:#fdecee;color:#C20019;flex:none}
+#ovBody .xcus{padding:6px 12px;font-size:.85rem;background:#fff;color:#C20019;border:1px solid #C20019}
+#ovBody .xadd{width:100%;margin:10px 0;padding:12px;background:#fff;color:#C20019;border:1.5px dashed #C20019}
+.xdlg{width:min(94vw,460px);max-height:85vh;overflow:auto;border:0;border-radius:16px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.xdlg::backdrop{background:rgba(0,0,0,.45)}
+.xdlg h3{margin:4px 0 12px}
+.xdlg input:not([type=file]),.xdlg textarea{box-sizing:border-box;width:100%;padding:11px;margin:5px 0;border:1px solid #ead0d4;border-radius:10px;font:inherit}
+.xdlg [data-add]{background:#fff;color:#222;border:1px solid #f0dadd;border-radius:12px;padding:8px;text-align:left}

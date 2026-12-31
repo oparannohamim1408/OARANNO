@@ -366,7 +366,7 @@
 // step6.mjs
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDoc, getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, query, where, deleteDoc, arrayUnion, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getDoc, getFirestore, increment, collection, doc, setDoc, updateDoc, onSnapshot, query, where, deleteDoc, arrayUnion, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getStorage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 var firebaseConfig = {
   apiKey: "AIzaSyBqtmeNjKlMA9Bllps7SYp2X2c-9hSoEAY",
@@ -1112,7 +1112,9 @@ $("gpLogin").addEventListener("click", function() {
 $("gpSkip").addEventListener("click", function() {
   giftSkipped = !0, pendingAdd = null, pendingPO = null, pendingGO = null, hideGPop();
 });
+function countStat(id,key){var p={};p[key]=increment(1);setDoc(doc(db,"productStats",id),p,{merge:true}).catch(function(){})}
 function addToDraft(it, qty, text, pic) {
+  if(user&&it.type==="product")countStat(it.id,"adds");
   if (!user) {
     hideGSheet(), pendingAdd = { it, qty, text, pic }, showGPop("login");
     return;
@@ -1911,7 +1913,7 @@ function openPDetail(id, tries) {
     }, 600);
     return;
   }
-  pdItem = p; $('pdAsk').href=askUrl(p);$('pdAskIc').innerHTML=ICON.wa;
+  pdItem = p; countStat(p.id,"views"); $('pdAsk').href=askUrl(p);$('pdAskIc').innerHTML=ICON.wa;
   let pics = [p.photo].concat(p.photos || []).filter(Boolean);
   $("pdGal").innerHTML = pics.length ? pics.map(function(u) {
     return '<div class="pdslide"><img src="' + esc(u) + '" alt="' + esc(p.name) + '"></div>';

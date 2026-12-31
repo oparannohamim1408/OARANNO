@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OPARANNO">
-<link rel="stylesheet" href="admin.css?v=11">
+<link rel="stylesheet" href="admin.css?v=12">
 </head>
 <body>
 
@@ -511,6 +511,7 @@
         <div class="tagpick" id="pnTags"></div>
         <label for="pnU">Customisation</label>
         <select id="pnU"></select>
+        <input id="pnPics" type="number" min="1" max="10" placeholder="Koyta chobi lagbe (1)" aria-label="Pictures needed">
         <label>Picture (optional)</label>
         <div class="ppic"><label class="pick">+ Add pictures (up to 4)<input type="file" accept="image/*" id="pnF" multiple></label></div>
         <div class="pr" id="pnThumbs"></div>
@@ -951,6 +952,7 @@ function editorHtml(){
     +'<div class="full"><label>Tags (tap to choose)</label><div class="tagpick">'+TAGS.map(function(t){return '<button type="button" class="tagbtn'+((d.tags||[]).indexOf(t)>=0?' on':'')+'" data-a="tagt" data-tag="'+t+'">'+t+'</button>'}).join('')+'</div></div>'
     +'<div class="full"><label>Description (optional)</label><textarea name="desc" style="min-height:70px">'+esc(d.desc)+'</textarea></div>'
     +'<div><label>Offer price (optional)</label><input name="offer" type="number" step="any" min="0" inputmode="decimal" value="'+esc(d.offer)+'"></div>'
+    +'<div><label>Pictures needed</label><input name="cpics" type="number" min="1" max="10" value="'+esc(d.cpics||'')+'" style="width:100%"></div>'
     +'<div><label>Customisation</label><select name="custom" style="width:100%"><option value="">None</option>'+Object.keys(CUSTOM).map(function(k){return '<option value="'+k+'"'+(d.custom===k?' selected':'')+'>'+CUSTOM[k]+'</option>'}).join('')+'</select></div>'
     +'<div class="full"><label class="pmtog"><input type="checkbox" name="hn"'+(d.hn?' checked':'')+'> Hide from normal list</label><label class="pmtog"><input type="checkbox" name="hg"'+(d.hg?' checked':'')+'> Hide from Gift page</label></div>'
     +'<div class="full"><label>Picture (optional)</label><div class="pr">'
@@ -967,7 +969,7 @@ function editorHtml(){
 function grab(){
   var ed=$('ed');if(!ed||!inline)return;
   function v(n){return ed.querySelector('[name='+n+']').value}
-  inline.draft={name:v('name'),ws:v('ws'),rt:v('rt'),nt:v('nt'),stock:v('stock'),sq:v('sq'),label:v('label'),cat:v('cat'),desc:v('desc'),offer:v('offer'),custom:v('custom'),tr:ed.querySelector('[name=tr]').checked,hn:ed.querySelector('[name=hn]').checked,hg:ed.querySelector('[name=hg]').checked,photo:(inline.draft&&inline.draft.photo)||'',photos:(inline.draft&&inline.draft.photos)||[],tags:(inline.draft&&inline.draft.tags)||[]};
+  inline.draft={name:v('name'),ws:v('ws'),rt:v('rt'),nt:v('nt'),stock:v('stock'),sq:v('sq'),label:v('label'),cat:v('cat'),desc:v('desc'),offer:v('offer'),custom:v('custom'),cpics:v('cpics'),tr:ed.querySelector('[name=tr]').checked,hn:ed.querySelector('[name=hn]').checked,hg:ed.querySelector('[name=hg]').checked,photo:(inline.draft&&inline.draft.photo)||'',photos:(inline.draft&&inline.draft.photos)||[],tags:(inline.draft&&inline.draft.tags)||[]};
 }
 
 /* ---------- Search ---------- */
@@ -1142,7 +1144,7 @@ $('rows').addEventListener('submit',function(e){
   var sqn=parseFloat(d.sq);if(!isNaN(sqn)&&sqn>=0){p.stockQty=Math.floor(sqn);if(p.stockQty===0)p.stock='out';else if(p.stock==='out')p.stock='in'}
   if(String(d.desc||'').trim())p.description=String(d.desc).trim();
   var ofp=parseFloat(d.offer);if(!isNaN(ofp)&&ofp>=0)p.offer=ofp;
-  if(d.custom)p.custom=d.custom;
+  if(d.custom){p.custom=d.custom;if(d.cpics)p.customPics=Math.max(1,Math.min(10,parseInt(d.cpics,10)||1))}
   if(d.hn)p.hideNormal=true;if(d.hg)p.hideGift=true;
   if(d.photos&&d.photos.length)p.photos=d.photos.slice(0,3);
   if(d.tags&&d.tags.length)p.tags=d.tags.slice();
@@ -1159,7 +1161,7 @@ $('rows').addEventListener('change',function(e){
 });
 function openEditor(mode,p){
   inline={mode:mode,id:p.id,draft:mode==='edit'
-    ?{name:p.name,ws:p.wholesale,rt:p.retail,nt:p.note||'',stock:p.stock||'',sq:(typeof p.stockQty==='number'?p.stockQty:''),label:p.label||'',cat:p.category||'',desc:p.description||'',offer:(typeof p.offer==='number'?p.offer:''),custom:p.custom||'',tr:!!p.trending,hn:!!p.hideNormal,hg:!!p.hideGift,photo:p.photo||'',photos:(p.photos||[]).slice(),tags:(p.tags||[]).slice()}
+    ?{name:p.name,ws:p.wholesale,rt:p.retail,nt:p.note||'',stock:p.stock||'',sq:(typeof p.stockQty==='number'?p.stockQty:''),label:p.label||'',cat:p.category||'',desc:p.description||'',offer:(typeof p.offer==='number'?p.offer:''),custom:p.custom||'',cpics:p.customPics||'',tr:!!p.trending,hn:!!p.hideNormal,hg:!!p.hideGift,photo:p.photo||'',photos:(p.photos||[]).slice(),tags:(p.tags||[]).slice()}
     :{name:p.name+' – ',ws:'',rt:'',nt:'',stock:'',sq:'',label:'',cat:p.category||'',desc:'',offer:'',custom:p.custom||'',hn:false,hg:false,photo:'',photos:[],tags:(p.tags||[]).slice()}};
   render();
   var ed=$('ed');if(!ed)return;
@@ -1687,7 +1689,7 @@ $('pnForm').addEventListener('submit',async function(e){
   const of=parseFloat($('pnO').value);if(!isNaN(of)&&of>=0)p.offer=of;
   if($('pnC').value)p.category=$('pnC').value;
   if($('pnTR').checked)p.trending=true;
-  if($('pnU').value)p.custom=$('pnU').value;
+  if($('pnU').value){p.custom=$('pnU').value;if($('pnPics').value)p.customPics=Math.max(1,Math.min(10,parseInt($('pnPics').value,10)||1))}
   if($('pnHN').checked)p.hideNormal=true;
   if($('pnHG').checked)p.hideGift=true;
   if(pnPhoto)p.photo=pnPhoto;
@@ -3857,7 +3859,7 @@ $('dTop').addEventListener('click',function(e){const b=e.target.closest('[data-t
 function syncNavH(){var n=document.getElementById('bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
 /* ---------- Staff order editing ---------- */
-const xd=document.createElement('dialog');xd.style.cssText='width:min(94vw,460px);max-height:85vh;overflow:auto;border:0;border-radius:14px;padding:14px';document.body.appendChild(xd);
+const xd=document.createElement('dialog');xd.className='xdlg';document.body.appendChild(xd);
 function xOpen(h){xd.innerHTML='<button type="button" data-x="close" style="float:right">✕</button>'+h;if(!xd.open)xd.showModal()}
 xd.addEventListener('click',function(e){if(e.target.dataset.x==='close')xd.close()});
 const xLocked=function(o){return ['delivered','receive','archived','cancelled'].indexOf(o.status)>=0};
@@ -3904,11 +3906,11 @@ ovDraw=function(){
   xBaseDraw();const o=ovOrder();if(!o)return;const body=$('ovBody'),lock=xLocked(o),rows=body.querySelectorAll('[data-item]');
   const nm=body.querySelectorAll('.ovr')[1];if(nm){const b=nm.querySelector('b.grow');b.style.textDecoration='underline';b.onclick=function(){$('oview').hidden=true;cvDirect=true;openCustView(o)}}
   rows.forEach(function(r){const n=Number(r.dataset.item),i=o.items[n],p=i.type==='product'&&prods.find(function(x){return x.id===i.id});
-    if(!lock&&o.items.length>1)r.insertAdjacentHTML('afterbegin','<button type="button" data-del-item="'+n+'" aria-label="Remove">×</button>');
-    r.insertAdjacentHTML('afterend','<div><button type="button" data-cus="'+n+'">Customisation</button>'+(p&&giftPrice(p)!==Number(i.price)?' <small>Ekhonkar dam: '+esc(money(giftPrice(p)))+'</small>':'')+'</div>')});
+    if(!lock&&o.items.length>1)r.insertAdjacentHTML('afterbegin','<button type="button" class="xdel" data-del-item="'+n+'" aria-label="Remove">×</button>');
+    r.insertAdjacentHTML('afterend','<div><button type="button" class="xcus" data-cus="'+n+'">Customisation</button>'+(p&&giftPrice(p)!==Number(i.price)?' <small>Ekhonkar dam: '+esc(money(giftPrice(p)))+'</small>':'')+'</div>')});
   const sums=body.querySelector('.sums');
   if(sums){const s=xSum(o,o.items||[]);if(Math.abs(s.total-(Number(o.total)||0))>1)sums.insertAdjacentHTML('beforebegin','<p style="color:#C20019"><b>Hishab milche na. Hobar kotha: '+esc(money(s.total))+'</b></p>');
-    if(!lock)sums.insertAdjacentHTML('beforebegin','<button type="button" data-add-item style="width:100%">+ Add product</button>')}
+    if(!lock)sums.insertAdjacentHTML('beforebegin','<button type="button" class="xadd" data-add-item>+ Add product</button>')}
   body.querySelectorAll('.facts .fact').forEach(function(f){const k=f.querySelector('span').textContent;if(['R. Name','R. Phone','Address'].indexOf(k)>=0){f.dataset.copy=f.querySelector('b').textContent;f.style.userSelect='none';f.style.webkitUserSelect='none'}});
   const fx=body.querySelector('.facts');if(fx)fx.insertAdjacentHTML('beforebegin','<button type="button" data-edit-del aria-label="Edit delivery">✎ Edit</button>')};
 $('ovBody').addEventListener('click',function(e){
