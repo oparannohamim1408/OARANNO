@@ -527,7 +527,8 @@
         <input id="cN" placeholder="Name" autocomplete="off">
         <label for="cP">Price</label>
         <input id="cP" type="number" step="any" min="0" inputmode="decimal">
-        <div id="cUW" hidden><label for="cU">Customisation</label><select id="cU" style="width:100%"></select></div>
+        <div id="cDW" hidden><label for="cD">Description</label><textarea id="cD" rows="3" style="width:100%"></textarea></div>
+        <div id="cUW" hidden><label for="cPics">Pictures needed from customer (only if customisation has a picture)</label><input id="cPics" type="number" min="1" max="10" inputmode="numeric" placeholder="1" style="width:100%"><label for="cU">Customisation</label><select id="cU" style="width:100%"></select></div>
     <label>Occasions</label><div class="tagpick" id="cOcc"></div>
         <label>Picture</label>
         <div class="ppic"><label class="pick">+ Add picture<input type="file" accept="image/*" id="cF"></label><span id="cPw" hidden><img id="cImg" alt=""> <button type="button" class="ghost" id="cRm">Remove</button></span></div>
@@ -1547,7 +1548,7 @@ $('nDel').addEventListener('click',async function(){
 
 /* ---------- Product Management ---------- */
 let craft=[],craftKind='card',craftEdit=null,craftPhoto='',pnPhoto='',pmView='home';
-const CRAFT_LABEL={card:'Card',inner:'Inner craft',outer:'Outer craft'};
+const CRAFT_LABEL={card:'Card',inner:'Inner craft',outer:'Outer craft',addon:'Add-ons'};
 function pmMsg(t,ok){const m=$('pmMsg');m.textContent=t||'';m.className='msg'+(ok?' ok':'')}
 function craftErr(e){
   if(e&&e.code==='permission-denied')return 'Not allowed yet. Add the craftItems rule in Firebase (Firestore Database > Rules).';
@@ -1598,7 +1599,7 @@ function openCraftForm(x){
   occDraw($('cOcc'),x&&x.occ);
   $('cN').value=x?(x.name||''):'';$('cP').value=x&&x.price!=null?x.price:'';$('cH').checked=!!(x&&x.hidden);
   $('cDel').hidden=!x;showCraftPic();pmMsg('');
-  const cw=(craftKind==='card'||craftKind==='outer');$('cUW').hidden=!cw;
+  const cw=(craftKind==='card'||craftKind==='outer'||craftKind==='addon');$('cUW').hidden=!cw;$('cDW').hidden=craftKind!=='addon';$('cD').value=(x&&x.description)||'';$('cPics').value=(x&&x.customPics)||'';
   if(cw){$('cU').innerHTML='<option value="">None</option>'+Object.keys(CUSTOM).map(function(k){return '<option value="'+k+'">'+CUSTOM[k]+'</option>'}).join('');$('cU').value=(x&&x.custom)||''}
   $('cForm').hidden=false;$('cList').hidden=true;$('cTop').hidden=true;$('cN').focus();
 }
@@ -1623,7 +1624,7 @@ $('pm').addEventListener('click',function(e){
   if(a==='mat'){pmShow('mat')}
   else if(a==='prod'){pmShow('prod')}
   else if(a==='orders'){pmShow('orders');renderStaffOrders()}
-  else if(a==='card'||a==='inner'||a==='outer'){craftKind=a;craftEdit=null;$('cForm').hidden=true;$('cList').hidden=false;$('cTop').hidden=false;pmShow('craft');renderCraftList();startCraft()}
+  else if(a==='card'||a==='inner'||a==='outer'||a==='addon'){craftKind=a;craftEdit=null;$('cForm').hidden=true;$('cList').hidden=false;$('cTop').hidden=false;pmShow('craft');renderCraftList();startCraft()}
   else if(a==='buy'){
     closePM();setAdd(true);setTimeout(function(){$('pdate').scrollIntoView({block:'center',behavior:'smooth'});$('pdate').focus()},50);
   }else if(a==='arrange'){
@@ -1651,7 +1652,8 @@ $('cSave').addEventListener('click',async function(){
   const now=Date.now();
   const d={kind:craftKind,name:name,price:price,occ:occRead($('cOcc')),hidden:$('cH').checked,createdAt:craftEdit.createdAt||now,updatedAt:now};
   if(craftPhoto)d.photo=craftPhoto;
-  if((craftKind==='card'||craftKind==='outer')&&$('cU').value)d.custom=$('cU').value;
+  if((craftKind==='card'||craftKind==='outer'||craftKind==='addon')&&$('cU').value){d.custom=$('cU').value;if(d.custom!=='text')d.customPics=Math.max(1,Math.min(10,parseInt($('cPics').value,10)||1))}
+  if(craftKind==='addon')d.description=$('cD').value.trim();
   $('cSave').disabled=true;
   try{await setDoc(doc(db,'craftItems',craftEdit.id),d);closeCraftForm();pmMsg('Saved.',true)}
   catch(err){pmMsg('Could not save: '+craftErr(err))}
@@ -1708,7 +1710,7 @@ $('pnForm').addEventListener('submit',async function(e){
 let isCustomer=false,listedStaff=false,cust=null,custLoaded=false,draft=[],craftAll=[],unsubCust=null,unsubDraft=null,unsubCraftPub=null,unsubStaffE=null;
 let gFilter='all',giftSkipped=false,pendingAdd=null,profilePrompted=false,acctMode='edit',gsItem=null,gsQty=1,toastT=null;
 const GFILTERS=[['all','All'],['perfume','Fragrance'],['cosmetics','Cosmetics'],['edibles','Edible'],['gadgets','Gadgets'],['personalised','Personalised'],['card','Card'],['inner','Inner craft'],['outer','Outer craft']];
-const KIND_LABEL={product:'Product',card:'Card',inner:'Inner craft',outer:'Outer craft',ready:'Pre-curated'};
+const KIND_LABEL={product:'Product',card:'Card',inner:'Inner craft',outer:'Outer craft',addon:'Add-on',ready:'Pre-curated'};
 
 function priceHtml(p){
   return (typeof p.offer==='number'&&p.offer>=0)?'<s style="opacity:.6;font-size:.8em;font-weight:500">'+money(p.retail)+'</s> '+money(p.offer):money(p.retail);
@@ -1819,7 +1821,7 @@ function startCraftPub(){
   unsubCraftPub=onSnapshot(collection(db,'craftItems'),function(snap){
     craftAll=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
     if(!$('gift').hidden)renderGift();if(!$('mygift').hidden)renderMyGift();
-    if(matKind==='inner'||matKind==='outer'||matKind==='card')matRender();
+    if(matKind==='inner'||matKind==='outer'||matKind==='card'||matKind==='addon')matRender();
   },function(){craftAll=[]});
   unsubReadyPub=onSnapshot(collection(db,'readyGifts'),function(snap){
     readyAll=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
@@ -2074,16 +2076,16 @@ const ORDER_RULES=[
   'গিফ্টে ক্যাশ অন ডেলিভারি থাকবে না। গিফ্টের সম্পূর্ণ পেমেন্ট অনলাইনে করতে হবে।',
   'অর্ডার করার সময় থেকে আর্জেন্ট ডেলিভারিতে ১-২ দিন, রেগুলার ডেলিভারিতে ৩ দিন এবং চিপেস্ট ডেলিভারিতে ৩-৪ দিন লাগতে পারে।'
 ];
-const GIFT_STAGES=['placed','collection','crafting','ready','ondelivery','delivered','receive','archived'];
-const PROD_STAGES=['placed','processing','ondelivery','delivered','archived'];
-const STAFF_LABEL={placed:'Confirm',processing:'Processing',collection:'Collection',crafting:'Crafting',ready:'Ready to dispatch',ondelivery:'On delivery',delivered:'Delivered',receive:'Review',issues:'Issues',archived:'Archive',cancelled:'Cancelled'};
-const STAT={placed:'Waiting for confirmation',collection:'Collecting items',crafting:'Crafting your gift',ready:'Ready to dispatch',ondelivery:'On delivery',delivered:'Delivered',receive:'Received',issues:'There is an issue, we will contact you',archived:'Completed',cancelled:'Cancelled',processing:'Collecting items'};
-function normStatus(o){return (o.status==='processing'&&oType(o)==='gift')?'collection':o.status}
+const GIFT_STAGES=['placed','collection','design','crafting','ready','ondelivery','delivered','receive','archived'];
+const PROD_STAGES=['placed','collection','design','crafting','ondelivery','delivered','archived'];
+const STAFF_LABEL={design:'Design',placed:'Confirm',processing:'Processing',collection:'Collection',crafting:'Crafting',ready:'Ready to dispatch',ondelivery:'On delivery',delivered:'Delivered',receive:'Review',issues:'Issues',archived:'Archive',cancelled:'Cancelled'};
+const STAT={design:'Designing',placed:'Waiting for confirmation',collection:'Collecting items',crafting:'Crafting your gift',ready:'Ready to dispatch',ondelivery:'On delivery',delivered:'Delivered',receive:'Received',issues:'There is an issue, we will contact you',archived:'Completed',cancelled:'Cancelled',processing:'Collecting items'};
+function normStatus(o){return (o.status==='processing')?'collection':o.status}
 function statText(o,st){return (oType(o)==='product'&&st==='processing')?'Processing':(STAT[st]||st)}
 function oType(o){return o.orderType==='product'?'product':'gift'}
 function stagesOf(o){return oType(o)==='product'?PROD_STAGES:GIFT_STAGES}
 function stageLabel(k){return STAFF_LABEL[k]||k}
-function soStatuses(t){return t==='product'?['placed','processing','ondelivery','delivered','issues','archived']:['placed','collection','crafting','ready','ondelivery','delivered','issues','receive','archived']}
+function soStatuses(t){return t==='product'?['placed','collection','design','crafting','ondelivery','delivered','issues','archived']:['placed','collection','design','crafting','ready','ondelivery','delivered','issues','receive','archived']}
 function fmtDate(ts){return new Date(ts||0).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
 function fmtDay(d){return d?new Date(d+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'}):''}
 function grand(o){return (Number(o.total)||0)+(Number(o.extraCharge)||0)}
@@ -2243,7 +2245,7 @@ function orderExtras(o){
 }
 function payLine(o){
   var m=o.payMethod||(oType(o)==='gift'?'bkash':'cod');
-  if(m==='cod')return '<div class="ol">Payment: <b>Cash on delivery</b></div>';
+  if(m==='cod')return '<div class="ol">Payment: <b>Cash on delivery</b>'+(o.txnId?' · Advance '+esc(money(Number(o.payAmount)||0))+' · Transaction ID: <b>'+esc(o.txnId)+'</b>':'')+'</div>';
   return '<div class="ol">Payment chosen: '+(o.payType==='half'?'Half':'Full')+' · '+esc(money(Number(o.payAmount)||0))+' by '+esc(payName(o))+' · '+(m==='bank'?'Reference':'Transaction ID')+': <b>'+esc(o.txnId)+'</b></div>';
 }
 function renderMyOrders(){
@@ -2291,7 +2293,7 @@ function soCard(o){
   const final=(st==='archived'||st==='cancelled');
   const nextKey=(idx>=0&&idx<stages.length-1)?stages[idx+1]:'';
   const opts=soStatuses(oType(o)).concat(['cancelled']).map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+esc(stageLabel(k))+'</option>'}).join('');
-  const code5=o.id.slice(-5).toUpperCase();
+  const code5=o.id.slice(-6).toUpperCase();
   let h='<div class="ocard" data-id="'+esc(o.id)+'"><div class="oh"><span class="ohl"><b>#'+esc(code5)+' · '+esc(fmtDate(o.createdAt))+'</b>'
     +(o.customerPhone?'<a class="oiconb" href="'+esc(waHref(o.customerPhone,orderWaText(o,code5)))+'" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp the customer"><img src="img-968f2418.webp" alt="" width="18" height="18"></a>':'')
     +(o.customerEmail?'<a class="oiconb" href="'+esc(mailHref(o.customerEmail,'OPARANNO order #'+code5))+'" aria-label="Email the customer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#C20019" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>':'')
@@ -2306,9 +2308,9 @@ function soCard(o){
     h+='<div class="ol"><b>Deliver to:</b> '+esc(o.receiverName)+' · '+esc(o.receiverPhone)+'<br><small>'+esc(o.address)+'</small></div>';
   }
   h+='<hr>'+orderItemsHtml(o)+'<hr>'
-    +'<div class="ol">Items: '+esc(money(Number(o.itemsTotal)||0))+(gift?((Number(o.curationCharge)||0)>0?' · Curation: '+esc(money(o.curationCharge)):'')+' · Delivery: '+esc(money(Number(o.deliveryCharge)||0)):'')+((Number(o.extraCharge)||0)>0?' · Extra: '+esc(money(o.extraCharge))+(o.extraNote?' <small>('+esc(o.extraNote)+')</small>':''):'')+'</div>'
+    +'<div class="ol">Items: '+esc(money(Number(o.itemsTotal)||0))+((Number(o.curationCharge)||0)>0?' · Curation: '+esc(money(o.curationCharge)):'')+' · Delivery: '+esc(money(Number(o.deliveryCharge)||0))+((Number(o.extraCharge)||0)>0?' · Extra: '+esc(money(o.extraCharge))+(o.extraNote?' <small>('+esc(o.extraNote)+')</small>':''):'')+'</div>'
     +'<div class="ol" style="font-size:1.02rem">Total: <b>'+esc(money(grand(o)))+'</b> · '+(gift?'Paid':'Collected')+': <b>'+esc(money(Number(o.paidAmount)||0))+'</b> · Due: <b>'+esc(money(dueOf(o)))+'</b></div>'
-    +payLine(o)+orderExtras(o);
+    +payLine(o)+orderExtras(o)+'<button type="button" data-oa="pay">Add payment</button>';
   if(!final)h+='<div class="oex"><input class="oxa" type="number" min="0" step="any" inputmode="decimal" placeholder="Extra charge"><input class="oxn" placeholder="Note (optional)"><button type="button" data-oa="extra">Add extra charge</button></div>';
   h+='<textarea class="osn" placeholder="Staff note (only you can see)">'+esc(o.staffNote||'')+'</textarea>'
     +'<select class="ost" aria-label="Status">'+opts+'</select>'
@@ -2334,7 +2336,7 @@ function renderStaffOrders(){
 }
 function miniCard(o){
   const n=(o.items||[]).reduce(function(s,i){return s+(Number(i.qty)||1)},0);
-  return '<button type="button" class="mini" data-open="'+esc(o.id)+'"><span><b>'+custDp(o)+esc(o.customerName||'Customer')+'</b><b>'+esc(money(grand(o)))+'</b></span><span>#'+esc(o.id.slice(-5).toUpperCase())+' · '+n+' items <em class="ostat s-'+esc(normStatus(o))+'">'+esc(stageLabel(normStatus(o)))+'</em></span><span>'+(o.dateFrom?esc(fmtDay(o.dateFrom))+' – '+esc(fmtDay(o.dateTo))+' · ':'')+esc(o.address||'')+'</span></button>';
+  return '<button type="button" class="mini" data-open="'+esc(o.id)+'"><span><b>'+custDp(o)+esc(o.customerName||'Customer')+'</b><b>'+esc(money(grand(o)))+'</b></span><span>#'+esc(o.id.slice(-6).toUpperCase())+' · '+n+' items <em class="ostat s-'+esc(normStatus(o))+'">'+esc(stageLabel(normStatus(o)))+'</em></span><span>'+(o.dateFrom?esc(fmtDay(o.dateFrom))+' – '+esc(fmtDay(o.dateTo))+' · ':'')+esc(o.address||'')+'</span></button>';
 }
 var ovId,ovTab;
 const MARKS=['Urgent','Hold','Designed','Need change','Extra card'];
@@ -2342,7 +2344,7 @@ function ovOrder(){return ordersAll.find(function(o){return o.id===ovId})}
 function ovOpen(id){ovId=id;ovTab='items';$('oview').hidden=false;ovDraw();$('oview').scrollTop=0}
 function ovDraw(){
   const o=ovOrder();if(!o){$('oview').hidden=true;return}
-  const st=normStatus(o),stages=stagesOf(o),next=stages[stages.indexOf(st)+1],code=o.id.slice(-5).toUpperCase(),marks=o.marks||[],pics=o.giftPics||[];
+  const st=normStatus(o),stages=stagesOf(o),next=stages[stages.indexOf(st)+1],code=o.id.slice(-6).toUpperCase(),marks=o.marks||[],pics=o.photos||o.giftPics||[];
   const keep=$('ovBody').querySelector('details'),wasOpen=keep&&keep.open;
   const fact=function(k,v){return '<div class="fact"><span>'+k+'</span><b>'+esc(v||'–')+'</b></div>'};
   const notes=function(list,who){return (list||[]).map(function(n){return '<div class="nt"><b>'+esc(n.by)+'</b> <small>'+who+'</small><br>'+esc(n.text)+(n.kind?' <button type="button" data-undo="'+n.at+'">Delete</button>':'')+'<br><small>'+esc(new Date(n.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</small></div>'}).join('')};
@@ -2353,11 +2355,12 @@ function ovDraw(){
     +'<div class="ovside"><label>Deadline <input type="date" data-ov="deadline" value="'+esc(o.deadline||'')+'"></label><select data-ov="status" aria-label="Status">'+soStatuses(oType(o)).concat(['cancelled']).map(function(k){return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+esc(stageLabel(k))+'</option>'}).join('')+'</select></div></div>'
     +'<div class="tags">'+marks.map(function(m){return '<span class="tag m'+MARKS.indexOf(m)+'">'+esc(m)+'</span>'}).join('')+'</div>'
     +'<div class="money">'+fact('Total',money(grand(o)))+fact('Paid',money(Number(o.paidAmount)||0))+fact('Due',money(dueOf(o)))+'</div>'
+    +'<h3>Payment history</h3>'+((o.publicNotes||[]).filter(function(n){return n.kind==='pay'}).map(function(n){return '<div class="nt">'+esc(n.text)+'<br><small>'+esc(new Date(n.at).toLocaleString('en-GB'))+' · '+esc(n.by)+'</small> <button type="button" data-undo="'+n.at+'">Delete</button></div>'}).join('')||'<p class="hint">No payment added yet.</p>')+(Number(o.paidAmount)>grand(o)?'<p><b>Paid more than total: '+esc(money(Number(o.paidAmount)-grand(o)))+'</b></p>':'')
     +'<div class="pics">'+pics.map(function(p,i){return '<figure><img src="'+esc(p)+'" alt="Gift photo"><button type="button" data-del="'+i+'" aria-label="Remove">✕</button></figure>'}).join('')+(pics.length<4?'<label class="up">Upload Image<input type="file" accept="image/*" data-ov="pic" hidden></label>':'')+'</div>'
     +'<h3>Delivery Details <small>'+esc(money(Number(o.deliveryCharge)||0))+'</small></h3><div class="facts">'
-    +fact('Type',delivLabel(o))+fact('Occasion',o.occasion)+fact('Date from',o.dateFrom&&fmtDay(o.dateFrom))+fact('To',o.dateTo&&fmtDay(o.dateTo))+fact('R. Name',o.receiverName)+fact('R. Phone',o.receiverPhone)+fact('Address',o.address)+fact('Relationship',o.forWhom||(o.sendTo==='me'?'Self':'Relative'))+fact('Surprise?',o.surprise?'Yes':'No')+'</div>'
-    +'<h3>Items &amp; Materials</h3>'+(o.items||[]).map(function(it,n){const p=it.pic||draftLookup(it).photo;return '<div class="ovr item" role="button" tabindex="0" data-item="'+n+'">'+(p?'<img src="'+esc(p)+'" alt="">':'')+'<span class="grow"><b>'+esc(it.name)+'</b><br>'+esc(it.text||'')+(it.pstat?' <em class="ostat">'+esc(it.pstat)+'</em>':'')+'</span><span>'+esc(money(Number(it.price)||0))+'<br>×'+(Number(it.qty)||1)+'</span></div>'}).join('')
-    +'<div class="sums">'+fact('Items total',money(Number(o.itemsTotal)||0))+(oType(o)==='gift'?fact('Curation charge',money(Number(o.curationCharge)||0)):'')+fact('Delivery',money(Number(o.deliveryCharge)||0))+(Number(o.extraCharge)>0?fact('Extra charge',money(o.extraCharge)):'')+fact('Total amount',money(grand(o)))+'</div>'
+    +fact('Type',delivLabel(o))+fact('Occasion',o.occasion)+fact('Date from',o.dateFrom&&fmtDay(o.dateFrom))+fact('To',o.dateTo&&fmtDay(o.dateTo))+fact('R. Name',o.receiverName)+fact('R. Phone',o.receiverPhone)+fact('Address',o.address)+fact('Relationship',o.forWhom||(o.sendTo==='me'?'Self':'Relative'))+fact('Surprise?',o.giftStyle==='surprise'?'Yes':'No')+'</div>'
+    +'<h3>Items &amp; Materials</h3>'+(o.items||[]).map(function(it,n){const p=it.pic||draftLookup(it).photo;return '<div class="ovr item" role="button" tabindex="0" data-item="'+n+'">'+(p?'<img src="'+esc(p)+'" alt="">':'')+'<span class="grow"><b>'+esc(it.name)+'</b><br>'+esc(it.text||'')+(it.pics||[]).map(function(u){return '<img src="'+esc(u)+'" alt="Customer picture">'}).join('')+(it.pstat?' <em class="ostat">'+esc(it.pstat)+'</em>':'')+'</span><span>'+esc(money(Number(it.price)||0))+'<br>×'+(Number(it.qty)||1)+'</span></div>'}).join('')
+    +'<div class="sums">'+fact('Items total',money(Number(o.itemsTotal)||0))+fact('Curation charge',money(Number(o.curationCharge)||0))+fact('Delivery',money(Number(o.deliveryCharge)||0))+(Number(o.extraCharge)>0?fact('Extra charge',money(o.extraCharge)):'')+fact('Total amount',money(grand(o)))+'</div>'
     +(o.txnId?'<p>Customer sent '+esc(money(Number(o.payAmount)||0))+' by '+esc(payName(o))+' · Transaction ID: <b>'+esc(o.txnId)+'</b></p>':'')
     +addNote('teamNotes','Add note for us')+addNote('publicNotes','Add note for all')
     +'<h3>Notes</h3>'+(notes(o.teamNotes,'for us')+notes(o.publicNotes,'for all')||'<p class="hint">Nothing else</p>')
@@ -2371,22 +2374,22 @@ function custDp(o){
   const p=custPics[o.uid];
   return p?'<img class="dav" src="'+esc(p)+'" alt="">':'<span class="dav">'+esc((o.customerName||'C').charAt(0).toUpperCase())+'</span>';
 }
-async function ovSave(patch){const o=ovOrder();if(o&&await ordUpdate(o.id,patch)){Object.assign(o,patch)}ovDraw()}
+async function ovSave(patch){const o=ovOrder();if(patch.publicNotes)patch.customerNote=patch.publicNotes.filter(function(n){return !n.kind}).map(function(n){return n.text}).join('\n');if(o&&await ordUpdate(o.id,patch)){Object.assign(o,patch)}ovDraw()}
 $('ovBody').addEventListener('click',function(e){
   const t=e.target,o=ovOrder();if(!o)return;
   if(t.dataset.addnote){const k=t.dataset.addnote,i=$('ovBody').querySelector('[data-note="'+k+'"]'),text=i.value.trim();
     if(text){const p={};p[k]=(o[k]||[]).concat([{by:(user&&(user.displayName||user.email))||'Team',text:text,at:Date.now()}]);i.value='';ovSave(p)}return}
   if(t.closest('[data-ov="back"]')){$('oview').hidden=true;syncOverflow()}
-  else if(t.closest('[data-ov="copy"]')&&navigator.clipboard)navigator.clipboard.writeText(o.id.slice(-5).toUpperCase());
+  else if(t.closest('[data-ov="copy"]')&&navigator.clipboard)navigator.clipboard.writeText(o.id.slice(-6).toUpperCase());
   else if(t.dataset.tab){ovTab=t.dataset.tab;ovDraw()}
-  else if(t.dataset.del)ovSave({giftPics:(o.giftPics||[]).filter(function(p,i){return i!==Number(t.dataset.del)})});
+  else if(t.dataset.del)ovSave({photos:(o.photos||o.giftPics||[]).filter(function(p,i){return i!==Number(t.dataset.del)})});
 });
 var dlgKind;
 $('ovBody').addEventListener('click',function(e){
   const b=e.target.closest('[data-dlg]');if(!b||!canAdd())return;
   dlgKind=b.dataset.dlg;const pay=dlgKind==='pay';
   $('odTitle').textContent=pay?'Payment':'Extra charge';$('odForm').reset();$('odMsg').textContent='';
-  $('odWay').hidden=!pay;$('odWhy').hidden=pay;$('odWhy').required=!pay;$('odDlg').showModal();
+  if(pay){const o=ovOrder(),d=dueOf(o),c=Number(o.payAmount)||0,v=(!Number(o.paidAmount)&&c)?Math.min(c,d):d;$('odAmt').value=v>0?v:'';$('odWay').value=o.payMethod==='bkash'?'bKash':o.payMethod==='bank'?'Bank':'Cash'}$('odWay').hidden=!pay;$('odWhy').hidden=pay;$('odWhy').required=!pay;$('odDlg').showModal();
 });
 $('odClose').addEventListener('click',function(){$('odDlg').close()});
 $('odForm').addEventListener('submit',async function(e){
@@ -2407,7 +2410,7 @@ $('ovBody').addEventListener('change',async function(e){
   if(t.dataset.ov==='deadline')ovSave({deadline:t.value});
   else if(t.dataset.ov==='status'){await setOrderStatus(o,t.value);ovDraw()}
   else if(t.dataset.mark)ovSave({marks:MARKS.filter(function(m){return m===t.dataset.mark?t.checked:(o.marks||[]).indexOf(m)>=0})});
-  else if(t.dataset.ov==='pic'&&t.files[0])shrink(t.files[0],function(url){ovSave({giftPics:(o.giftPics||[]).concat([url])})});
+  else if(t.dataset.ov==='pic'&&t.files[0])shrink(t.files[0],function(url){ovSave({photos:(o.photos||o.giftPics||[]).concat([url])})});
   else if(t.dataset.ov==='slide'){if(Number(t.value)>90){const s=stagesOf(o);await setOrderStatus(o,s[s.indexOf(normStatus(o))+1]);ovDraw()}else t.value=0}
 });
 $('soList').addEventListener('click',function(e){
@@ -2431,7 +2434,7 @@ async function setOrderStatus(o,ns){
   const cur=normStatus(o);if(ns===cur)return;
   const patch={status:ns};
   if(ns==='issues')patch.issueFrom=cur;
-  if(oType(o)==='gift'&&cur==='placed'&&GIFT_STAGES.indexOf(ns)>0&&!(Number(o.paidAmount)>0))patch.paidAmount=Number(o.payAmount)||0;
+  if(ns!=='cancelled')patch.stageAt=Object.assign({},o.stageAt,{[ns]:Date.now()});
   const progress=(ns!=='placed'&&ns!=='cancelled'&&ns!=='issues');
   if(progress&&!o.stockDeducted&&(cur==='placed'||(cur==='issues'&&o.issueFrom==='placed')))patch.stockDeducted=true;
   if(ns==='cancelled'&&o.stockDeducted&&!o.stockRestored)patch.stockRestored=true;
@@ -2445,7 +2448,8 @@ async function soClick(e){
   const b=e.target.closest('[data-oa]');if(!b||!canAdd())return;
   const card=b.closest('.ocard'),id=card.getAttribute('data-id'),o=ordersAll.find(function(x){return x.id===id});if(!o)return;
   const a=b.getAttribute('data-oa');
-  if(a==='cust'){cvDirect=true;openCustView(o)}
+  if(a==='pay'){ovOpen(o.id);$('ovBody').querySelector('[data-dlg="pay"]').click()}
+  else if(a==='cust'){cvDirect=true;openCustView(o)}
   else if(a==='print'){openInvoice(o,'invoice')}
   else if(a==='slip'){openInvoice(o,'slip')}
   else if(a==='next'){const stg=stagesOf(o),i=stg.indexOf(normStatus(o));if(i>=0&&i<stg.length-1)await setOrderStatus(o,stg[i+1])}
@@ -2563,7 +2567,7 @@ async function notifyStaff(title,text,orderId){
   try{await setDoc(doc(db,'notifications',newId()),{forStaff:true,toUid:'',title:title,text:text,orderId:orderId,createdAt:Date.now(),readBy:[]})}catch(e){}
 }
 async function notifyCustomer(o,text){
-  try{await setDoc(doc(db,'notifications',newId()),{forStaff:false,toUid:o.uid,title:'Order #'+String(o.id).slice(-5).toUpperCase(),text:text,orderId:o.id,createdAt:Date.now(),readBy:[]})}catch(e){}
+  try{await setDoc(doc(db,'notifications',newId()),{forStaff:false,toUid:o.uid,title:'Order #'+String(o.id).slice(-6).toUpperCase(),text:text,orderId:o.id,createdAt:Date.now(),readBy:[]})}catch(e){}
 }
 function openNotif(){if(!user)return;$('notif').hidden=false;syncOverflow();renderNotif()}
 function closeNotif(){$('notif').hidden=true;syncOverflow()}
@@ -2823,7 +2827,7 @@ $('rows').addEventListener('click',function(e){
 /* ---------- Invoice and receiver slip (print or save as PDF) ---------- */
 function siteLink(){return (location.origin+location.pathname).replace(/index(pro)?\.html$/,'')}
 function invHtml(o){
-  const gift=oType(o)==='gift',code=String(o.id).slice(-5).toUpperCase();
+  const gift=oType(o)==='gift',code=String(o.id).slice(-6).toUpperCase();
   const rows=(o.items||[]).map(function(i){
     const pr=Number(i.price)||0,q=Number(i.qty)||0;
     return '<tr><td>'+esc(i.name)+(i.text?'<br><small>Text: '+esc(i.text)+'</small>':'')+(i.pic?'<br><small>Picture: '+esc(i.pic)+'</small>':'')+((i.parts&&i.parts.length)?'<br><small>'+esc(i.parts.join(', '))+'</small>':'')+'</td><td class="r">'+esc(q)+'</td><td class="r">'+esc(money(pr))+'</td><td class="r">'+esc(money(pr*q))+'</td></tr>';
@@ -2963,7 +2967,7 @@ async function camSearch(file){
   try{
     const url=URL.createObjectURL(file),im=await loadImg(url);
     const qf=fingerprint(im);URL.revokeObjectURL(url);
-    const matPoolMode=['inner','outer','card','ready'].indexOf(matKind)>=0;
+    const matPoolMode=['inner','outer','card','addon','ready'].indexOf(matKind)>=0;
     const pool=matPoolMode?matPool():items;
     const list=[];
     for(const p of pool){
@@ -3001,15 +3005,15 @@ function readyPrice(r){
 function readyPartsText(r){return (r.items||[]).map(function(it){return compName(it.t,it.id,it.name)+((Number(it.qty)||1)>1?' ×'+it.qty:'')})}
 function readyOut(r){return (r.items||[]).some(function(it){if(it.t!=='product')return false;const p=prods.find(function(x){return x.id===it.id});return p&&p.stock==='out'})}
 
-const MAT_OPTS=[['prod','Product','Filter by category, drag to arrange'],['inner','Inner craft','Name, picture, price'],['outer','Outer craft','Name, picture, price'],['card','Card','Name, picture, price'],['ready','Pre-curated Gift','Product, card and outer craft combos']];
-const MAT_TITLE={prod:'Product',inner:'Inner craft',outer:'Outer craft',card:'Card',ready:'Pre-curated Gift',arrange:'Product Arrange'};
+const MAT_OPTS=[['prod','Product','Filter by category, drag to arrange'],['inner','Inner craft','Name, picture, price'],['outer','Outer craft','Name, picture, price'],['card','Card','Name, picture, price'],['addon','Add-ons','Small extras for Create Gift Box'],['ready','Pre-curated Gift','Product, card and outer craft combos']];
+const MAT_TITLE={prod:'Product',inner:'Inner craft',outer:'Outer craft',card:'Card',addon:'Add-ons',ready:'Pre-curated Gift',arrange:'Product Arrange'};
 function matSetMode(kind){
   const wasProd=matKind==='prod';
   matKind=kind||'';
   if(wasProd&&matKind!=='prod'&&curCat){curCat='';syncCats()}
   document.body.classList.toggle('matmode',!!matKind);
   document.body.classList.toggle('matprod',matKind==='prod'||matKind==='arrange');
-  document.body.classList.toggle('matadd',['prod','inner','outer','card','ready'].indexOf(matKind)>=0);
+  document.body.classList.toggle('matadd',['prod','inner','outer','card','addon','ready'].indexOf(matKind)>=0);
   $('matpage').hidden=!matKind;
   $('matMenu').hidden=matKind!=='menu';
   $('matHead').hidden=!matKind||matKind==='menu';
@@ -3040,7 +3044,7 @@ function matItems(){
 }
 function matPool(){return matItems().filter(function(i){return i.photo})}
 function matRender(){
-  if(['inner','outer','card','ready'].indexOf(matKind)<0)return;
+  if(['inner','outer','card','addon','ready'].indexOf(matKind)<0)return;
   const q=norm($('q').value);let list=matItems();
   if(matCamIds){const byId={};list.forEach(function(i){byId[i.id]=i});list=matCamIds.map(function(id){return byId[id]}).filter(Boolean)}
   else if(q)list=list.filter(function(i){return norm(i.name).indexOf(q)>=0});
@@ -3063,9 +3067,9 @@ $('matAdd').addEventListener('click',function(){
   if(!canAdd())return;
   if(matKind==='prod'){pmFromMat=true;openPM();pmShow('prod')}
   else if(matKind==='ready'){openReadyForm(null)}
-  else if(['inner','outer','card'].indexOf(matKind)>=0){craftKind=matKind;pmFromMat=true;openPM();pmShow('craft');openCraftForm(null)}
+  else if(['inner','outer','card','addon'].indexOf(matKind)>=0){craftKind=matKind;pmFromMat=true;openPM();pmShow('craft');openCraftForm(null)}
 });
-$('q').addEventListener('input',function(){if(['inner','outer','card','ready'].indexOf(matKind)>=0){matCamIds=null;matRender()}});
+$('q').addEventListener('input',function(){if(['inner','outer','card','addon','ready'].indexOf(matKind)>=0){matCamIds=null;matRender()}});
 
 /* Pre-curated Gift form */
 let rgEdit=null,rgPhotos=[],rgSel={};
@@ -3191,7 +3195,7 @@ async function openCustView(o){
     +(email?'<a class="pmb" href="'+esc(mailHref(email,'OPARANNO'))+'"><span>Email<small>'+esc(email)+'</small></span><i>›</i></a>':'')
     +'<button type="button" class="pmb" id="cvDraft"><span>Create gift draft<small>Add gifts to '+esc(name)+'’s Draft</small></span><i>›</i></button>'
     +'<h3 style="margin:16px 0 6px;font-size:1.05rem">Orders ('+mine.length+')</h3>'
-    +(mine.length?mine.map(function(x){return '<div class="ocard"><div class="oh"><b>#'+esc(x.id.slice(-5).toUpperCase())+' · '+esc(fmtDate(x.createdAt))+'</b><span class="ostat s-'+esc(normStatus(x))+'">'+esc(stageLabel(normStatus(x)))+'</span></div><div class="ol">'+(oType(x)==='gift'?'Gift order':'Product order')+' · Total <b>'+esc(money(grand(x)))+'</b></div></div>'}).join(''):'<p class="hint">No orders yet.</p>');
+    +(mine.length?mine.map(function(x){return '<div class="ocard"><div class="oh"><b>#'+esc(x.id.slice(-6).toUpperCase())+' · '+esc(fmtDate(x.createdAt))+'</b><span class="ostat s-'+esc(normStatus(x))+'">'+esc(stageLabel(normStatus(x)))+'</span></div><div class="ol">'+(oType(x)==='gift'?'Gift order':'Product order')+' · Total <b>'+esc(money(grand(x)))+'</b></div></div>'}).join(''):'<p class="hint">No orders yet.</p>');
   $('custview').hidden=false;syncOverflow();$('custview').querySelector('.nbody').scrollTop=0;
 }
 function closeCustView(){$('custview').hidden=true;syncOverflow()}
@@ -3268,7 +3272,7 @@ function endDraftFor(){
 /* ---------- Order WhatsApp messages and saved addresses ---------- */
 let lastOrderMsg='',acAddrs=[];
 function orderMsg(o,id){
-  const code=String(id).slice(-5).toUpperCase(),gift=oType(o)==='gift';
+  const code=String(id).slice(-6).toUpperCase(),gift=oType(o)==='gift';
   const L=['New order #'+code+' (OPARANNO)','Name: '+(o.customerName||''),'WhatsApp: '+(o.customerPhone||'')];
   (o.items||[]).forEach(function(i){L.push('- '+i.name+' x'+i.qty+(i.text?' ('+i.text+')':'')+' = '+money((Number(i.price)||0)*(Number(i.qty)||0)))});
   if((Number(o.curationCharge)||0)>0)L.push('Curation charge: '+money(o.curationCharge));
@@ -3528,7 +3532,7 @@ function renderReport(){
   const top={},dues=[];
   counted.forEach(function(o){
     const g=grand(o);sales+=g;paid+=Number(o.paidAmount)||0;
-    const d=dueOf(o);due+=d;if(d>0)dues.push({code:o.id.slice(-5).toUpperCase(),name:o.customerName||'Customer',due:d});
+    const d=dueOf(o);due+=d;if(d>0)dues.push({code:o.id.slice(-6).toUpperCase(),name:o.customerName||'Customer',due:d});
     (o.items||[]).forEach(function(i){
       const q=Number(i.qty)||0,pr=Number(i.price)||0,key=i.name;
       const t=top[key]||(top[key]={name:i.name,qty:0,rev:0});t.qty+=q;t.rev+=pr*q;
@@ -3576,16 +3580,16 @@ function renderDash(){
   $('dCharts').innerHTML=dChart('Order',keys.map(function(k){return count[k]||0}),String);
   const num=function(s){return ordersAll.filter(function(o){return s.indexOf(o.status)>=0}).length},today=eIso(new Date()),all=ordersAll.length||1;
   const done=num(['delivered','receive','archived']),gone=num(['cancelled']),late=ordersAll.filter(function(o){return o.dateTo&&o.dateTo<today&&['delivered','receive','archived','cancelled'].indexOf(o.status)<0}).length;
-  $('dBoxes').innerHTML='<div class="boards">'+[['new','New Orders',['placed']],['prep','Preparing',['collection','crafting','processing']],['deliv','On delivery',['ondelivery']],['rev','Revise',['receive']]].map(function(x){return '<button type="button" data-d="'+x[0]+'"><b>'+num(x[2])+'</b><span>'+x[1]+'</span></button>'}).join('')+'</div><small>All time</small><div class="totals">'+[[done,'Completed'],[gone,'Cancelled'],[late,'Expired']].map(function(x){const p=Math.round(x[0]/all*100);return '<div><b>'+x[0]+'</b> '+p+'%<br>'+x[1]+'<i style="width:'+p+'%"></i></div>'}).join('')+'</div>';
+  $('dBoxes').innerHTML='<div class="boards">'+[['new','New Orders',['placed']],['prep','Preparing',['design','collection','crafting','processing']],['deliv','On delivery',['ondelivery']],['rev','Revise',['receive']]].map(function(x){return '<button type="button" data-d="'+x[0]+'"><b>'+num(x[2])+'</b><span>'+x[1]+'</span></button>'}).join('')+'</div><small>All time</small><div class="totals">'+[[done,'Completed'],[gone,'Cancelled'],[late,'Expired']].map(function(x){const p=Math.round(x[0]/all*100);return '<div><b>'+x[0]+'</b> '+p+'%<br>'+x[1]+'<i style="width:'+p+'%"></i></div>'}).join('')+'</div>';
   $('dTabs').innerHTML=[['new','New'],['prep','Preparing'],['hold','Hold'],['col','Collection']].map(function(t){return '<button type="button" data-d="'+t[0]+'" aria-pressed="'+(t[0]===dTab)+'">'+t[1]+'</button>'}).join('');
-  const want={new:['placed'],prep:['collection','crafting','processing'],hold:['issues'],col:['collection','processing'],deliv:['ondelivery'],rev:['receive']}[dTab];
+  const want={new:['placed'],prep:['collection','design','crafting','processing'],hold:['issues'],col:['collection','processing'],deliv:['ondelivery'],rev:['receive']}[dTab];
   const held=function(o){return (o.marks||[]).indexOf('Hold')>=0&&['delivered','cancelled','archived'].indexOf(o.status)<0};
   const list=ordersAll.filter(function(o){return dTab==='hold'?held(o):want.indexOf(o.status)>=0&&!((dTab==='new'||dTab==='prep')&&held(o))});
   let out='';
   $('dFilters').hidden=dTab!=='col';
   if(dTab==='col'){
     if(!list.some(function(o){return o.id===dName}))dName='';
-    $('dCust').innerHTML='<option value="">Filter by Customer</option>'+list.map(function(o){return '<option value="'+esc(o.id)+'"'+(o.id===dName?' selected':'')+'>'+esc((o.customerName||'Customer')+' · #'+o.id.slice(-5).toUpperCase())+'</option>'}).join('');
+    $('dCust').innerHTML='<option value="">Filter by Customer</option>'+list.map(function(o){return '<option value="'+esc(o.id)+'"'+(o.id===dName?' selected':'')+'>'+esc((o.customerName||'Customer')+' · #'+o.id.slice(-6).toUpperCase())+'</option>'}).join('');
   }
   if(dTab==='col'){
     list.forEach(function(o){(o.items||[]).forEach(function(it,n){
@@ -3602,7 +3606,7 @@ function renderDash(){
 }
 function dPic(src,name){return src?'<img class="dav" src="'+esc(src)+'" alt="">':'<span class="dav">'+esc(String(name||'?').charAt(0).toUpperCase())+'</span>'}
 function dItemHtml(it){const p=it.pic||draftLookup(it).photo;
-  return '<span class="dr"><b>'+esc(it.name)+'</b><br>'+esc(it.text||'')+'<br>'+money(Number(it.price)||0)+' ×'+(Number(it.qty)||1)+'</span>'+(p?'<img src="'+esc(p)+'" alt="">':'')}
+  return '<span class="dr"><b>'+esc(it.name)+'</b><br>'+esc(it.text||'')+(it.pics||[]).map(function(u){return '<img src="'+esc(u)+'" alt="Customer picture" style="width:100%;height:auto">'}).join('')+'<br>'+money(Number(it.price)||0)+' ×'+(Number(it.qty)||1)+'</span>'+(p?'<img src="'+esc(p)+'" alt="">':'')}
 function dChart(name,v,f){
   return '<div class="dbox"><span>'+name+', last 90 days</span><b>'+esc(f(v.reduce(function(n,x){return n+x},0)))+'</b>'+candles(v,name+', last 90 days',70)+'</div>';
 }
@@ -3852,6 +3856,71 @@ function renderTop(){
 $('dTop').addEventListener('click',function(e){const b=e.target.closest('[data-top]');if(b){topTab=b.dataset.top;renderTop()}});
 function syncNavH(){var n=document.getElementById('bnav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 syncNavH();window.addEventListener('resize',syncNavH);window.addEventListener('load',syncNavH);
+/* ---------- Staff order editing ---------- */
+const xd=document.createElement('dialog');xd.style.cssText='width:min(94vw,460px);max-height:85vh;overflow:auto;border:0;border-radius:14px;padding:14px';document.body.appendChild(xd);
+function xOpen(h){xd.innerHTML='<button type="button" data-x="close" style="float:right">✕</button>'+h;if(!xd.open)xd.showModal()}
+xd.addEventListener('click',function(e){if(e.target.dataset.x==='close')xd.close()});
+const xLocked=function(o){return ['delivered','receive','archived','cancelled'].indexOf(o.status)>=0};
+const xProducts=function(l){return l.filter(function(i){return i.type==='product'}).map(function(i){return i.id})};
+function xSum(o,l){const it=l.reduce(function(n,i){return n+(Number(i.price)||0)*(Number(i.qty)||0)},0),cur=Number(o.curationCharge)>0?(oType(o)==='product'?90*l.reduce(function(n,i){return n+(Number(i.qty)||0)},0):Math.round(it*0.07)):0,off=Math.min(it,Number(o.promoOff)||0);
+  return {itemsTotal:Math.round(it*100)/100,curationCharge:cur,total:Math.round((it+cur+(Number(o.deliveryCharge)||0)-off)*100)/100}}
+async function xItems(o,list,map){
+  if(!canAdd()||xLocked(o))return false;
+  const p=Object.assign({items:list,productIds:xProducts(list)},xSum(o,list));
+  if(o.custom&&map){const c={};map.forEach(function(old,n){if(o.custom[old])c[n]=o.custom[old]});p.custom=c}
+  const before=stockParts(o);
+  if(!await ordUpdate(o.id,p))return false;
+  Object.assign(o,p);
+  if(o.stockDeducted&&!o.stockRestored){const after=stockParts(o);for(const id in Object.assign({},before,after)){const d=(before[id]||0)-(after[id]||0);if(d)await adjustStock(id,d,false)}}
+  notifyCustomer(o,'Your order items were updated. Total: '+money(grand(o)));ovDraw();return true}
+function xUndo(o,old){const b=document.createElement('button');b.type='button';b.textContent='Removed. Undo';b.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9999';$('oview').appendChild(b);
+  const t=setTimeout(function(){b.remove()},6000);b.onclick=async function(){clearTimeout(t);b.remove();await xItems(o,old.items);if(old.custom){await ordUpdate(o.id,{custom:old.custom});o.custom=old.custom}}}
+function xAdd(o){
+  const all=prods.map(function(p){return {type:'product',id:p.id,name:p.name,price:giftPrice(p),photo:p.photo}}).concat(craftAll.map(function(c){return {type:c.kind,id:c.id,name:c.name,price:Number(c.price)||0,photo:c.photo}}));
+  xOpen('<h3>Add product</h3><div style="display:flex;gap:8px"><input id="xq" placeholder="Search products" style="flex:1"><label>📷<input id="xc" type="file" accept="image/*" hidden></label></div><div id="xl"></div>');
+  const draw=function(l){$('xl').innerHTML=l.slice(0,30).map(function(x){return '<button type="button" data-add="'+esc(x.id)+'" style="display:flex;gap:8px;width:100%;margin:6px 0;align-items:center">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="" style="width:44px;height:44px;object-fit:cover">':'')+'<span>'+esc(x.name)+'<br>'+esc(money(x.price))+'</span></button>'}).join('')||'<p>Nothing found</p>'};
+  draw(all);
+  $('xq').oninput=function(){const q=this.value.toLowerCase();draw(all.filter(function(x){return String(x.name).toLowerCase().indexOf(q)>=0}))};
+  $('xc').onchange=async function(){const f=this.files[0];if(!f)return;$('xl').textContent='Searching…';try{const u=URL.createObjectURL(f),q=fingerprint(await loadImg(u));URL.revokeObjectURL(u);const r=[];for(const x of all){if(!x.photo)continue;try{r.push({x:x,d:fpDist(q,fingerprint(await loadImg(x.photo)))})}catch(e){}}draw(r.sort(function(a,b){return a.d-b.d}).map(function(y){return y.x}))}catch(e){$('xl').textContent='Could not read this picture.'}};
+  $('xl').onclick=async function(e){const b=e.target.closest('[data-add]');if(!b)return;const x=all.find(function(y){return y.id===b.dataset.add});this.onclick=null;
+    const l=(o.items||[]).slice(),n=l.findIndex(function(i){return i.id===x.id&&!i.text&&!(i.pics||[]).length});
+    if(n>=0&&Number(l[n].price)===x.price)l[n]=Object.assign({},l[n],{qty:(Number(l[n].qty)||1)+1});else l.push({type:x.type,id:x.id,name:x.name,price:x.price,qty:1,text:'',pic:'',pics:[],parts:[]});
+    await xItems(o,l);xd.close()}}
+function xCustom(o,n){
+  const i=o.items[n],m=(o.custom||{})[n]||{};let text=m.text||i.text||'',pics=m.photo?[m.photo]:(i.pics||[]).slice();
+  xOpen('<h3>'+esc(i.name)+'</h3><textarea id="xt" rows="3" style="width:100%" placeholder="Customer text"></textarea><div id="xp"></div><label>+ Add picture<input id="xf" type="file" accept="image/*" hidden></label><p><button type="button" id="xs">Save</button></p>');
+  $('xt').value=text;
+  const draw=function(){$('xp').innerHTML=pics.map(function(u,k){return '<figure style="margin:6px 0"><img src="'+esc(u)+'" alt="Customer picture" style="width:100%"><button type="button" data-k="'+k+'">Remove</button></figure>'}).join('')};
+  draw();$('xp').onclick=function(e){if(e.target.dataset.k!==undefined){pics.splice(Number(e.target.dataset.k),1);draw()}};
+  $('xf').onchange=function(){if(this.files[0])shrink(this.files[0],function(u){pics.push(u);draw()})};
+  $('xs').onclick=async function(){const l=o.items.slice();l[n]=Object.assign({},i,{text:$('xt').value.trim(),pics:pics});const c=Object.assign({},o.custom);delete c[n];
+    if(await ordUpdate(o.id,o.custom?{items:l,custom:c}:{items:l})){o.items=l;if(o.custom)o.custom=c;xd.close();ovDraw()}else alert('Could not save. Try fewer pictures.')}}
+function xDelivery(o){
+  xOpen('<h3>Delivery detail</h3><input id="xn" style="width:100%" placeholder="Name"><input id="xph" style="width:100%" placeholder="Number"><textarea id="xa" rows="3" style="width:100%" placeholder="Address"></textarea><p><button type="button" id="xs">Save</button></p>');
+  $('xn').value=o.receiverName||'';$('xph').value=o.receiverPhone||'';$('xa').value=o.address||'';
+  $('xs').onclick=async function(){const p={receiverName:$('xn').value.trim(),receiverPhone:$('xph').value.trim(),address:$('xa').value.trim()};if(await ordUpdate(o.id,p)){Object.assign(o,p);xd.close();ovDraw()}}}
+const xBaseDraw=ovDraw;
+ovDraw=function(){
+  xBaseDraw();const o=ovOrder();if(!o)return;const body=$('ovBody'),lock=xLocked(o),rows=body.querySelectorAll('[data-item]');
+  const nm=body.querySelectorAll('.ovr')[1];if(nm){const b=nm.querySelector('b.grow');b.style.textDecoration='underline';b.onclick=function(){$('oview').hidden=true;cvDirect=true;openCustView(o)}}
+  rows.forEach(function(r){const n=Number(r.dataset.item),i=o.items[n],p=i.type==='product'&&prods.find(function(x){return x.id===i.id});
+    if(!lock&&o.items.length>1)r.insertAdjacentHTML('afterbegin','<button type="button" data-del-item="'+n+'" aria-label="Remove">×</button>');
+    r.insertAdjacentHTML('afterend','<div><button type="button" data-cus="'+n+'">Customisation</button>'+(p&&giftPrice(p)!==Number(i.price)?' <small>Ekhonkar dam: '+esc(money(giftPrice(p)))+'</small>':'')+'</div>')});
+  const sums=body.querySelector('.sums');
+  if(sums){const s=xSum(o,o.items||[]);if(Math.abs(s.total-(Number(o.total)||0))>1)sums.insertAdjacentHTML('beforebegin','<p style="color:#C20019"><b>Hishab milche na. Hobar kotha: '+esc(money(s.total))+'</b></p>');
+    if(!lock)sums.insertAdjacentHTML('beforebegin','<button type="button" data-add-item style="width:100%">+ Add product</button>')}
+  body.querySelectorAll('.facts .fact').forEach(function(f){const k=f.querySelector('span').textContent;if(['R. Name','R. Phone','Address'].indexOf(k)>=0){f.dataset.copy=f.querySelector('b').textContent;f.style.userSelect='none';f.style.webkitUserSelect='none'}});
+  const fx=body.querySelector('.facts');if(fx)fx.insertAdjacentHTML('beforebegin','<button type="button" data-edit-del aria-label="Edit delivery">✎ Edit</button>')};
+$('ovBody').addEventListener('click',function(e){
+  const o=ovOrder(),t=e.target.closest('[data-del-item],[data-cus],[data-add-item],[data-edit-del]');if(!o||!t||!canAdd())return;e.stopPropagation();
+  if(t.dataset.delItem!==undefined){const n=Number(t.dataset.delItem),old={items:o.items,custom:o.custom},keep=o.items.map(function(x,k){return k}).filter(function(k){return k!==n});xItems(o,keep.map(function(k){return o.items[k]}),keep).then(function(ok){if(ok)xUndo(o,old)})}
+  else if(t.dataset.cus!==undefined)xCustom(o,Number(t.dataset.cus));else if(t.dataset.addItem!==undefined)xAdd(o);else xDelivery(o)},true);
+let xHold;const xStop=function(){clearTimeout(xHold)};
+$('ovBody').addEventListener('pointerdown',function(e){const f=e.target.closest('[data-copy]');if(f)xHold=setTimeout(function(){navigator.clipboard.writeText(f.dataset.copy).then(function(){const s=f.querySelector('span'),k=s.textContent;s.textContent='Copied';setTimeout(function(){s.textContent=k},1200)})},500)});
+['pointerup','pointercancel','pointermove'].forEach(function(n){$('ovBody').addEventListener(n,function(e){if(n!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>6)xStop()})});
+/* old orders: fill productIds once, so customers can review them */
+const xFixed={},xBaseList=renderStaffOrders;
+renderStaffOrders=function(){xBaseList();ordersAll.forEach(function(o){if(!o.productIds&&!xFixed[o.id]){xFixed[o.id]=1;updateDoc(doc(db,'orders',o.id),{productIds:xProducts(o.items||[])}).catch(function(){})}})};
 </script>
 </body>
 </html>
